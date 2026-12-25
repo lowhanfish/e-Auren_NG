@@ -281,12 +281,14 @@ Alih-alih langsung membangun RAG yang kompleks di awal atau murni mengandalkan *
 
 **Sudah tersambung ke backend:** login, pemulihan sesi, logout, hak akses per peran, PKPT, Agenda & ST, Pengawasan SPJ, Audit Awal, JDIH (internal dan publik di `/jdih`), Dasbor, Laporan Berkala, Analisis Temuan, dan Pengguna (`/eaurel/administrasi`). Di area SIPATUH: Dasbor, LHP, Surat Peringatan (baca saja). Di area Besti-Konsel: Dasbor dan verifikasi keaslian SKBT.
 
+**`SIPATUH → Besti-Konsel` (cek bebas temuan):** Besti-Konsel memeriksa temuan terbuka atas NIP/NIK pemohon saat pengajuan, setiap persetujuan, dan sebelum SKBT terbit. Yang ditahan hanya pemilik temuan, bukan seluruh ASN di instansinya. Temuan yang belum dicatat pemiliknya tampil sebagai peringatan bagi petugas.
+
 **Masih contoh** (ditandai di menu dan di halamannya): SIMPEL DESA, Pencegahan, halaman SIPATUH dan Besti-Konsel lain yang bertanda `contoh: true` di berkas menu.
 
 **Belum dikerjakan:**
 
 - Login tunggal lintas aplikasi. SIPATUH dan Besti-Konsel masih punya sesi sendiri; perlu perubahan di kedua aplikasi itu.
-- `SIPATUH → Besti-Konsel` (cek bebas temuan) dan `e-Aurel → SIPATUH` (rujukan PKPT/ST). Kedua aplikasi belum memanggil API yang dimaksud.
+- `e-Aurel → SIPATUH` (rujukan PKPT/ST). SIPATUH belum memanggil API yang dimaksud.
 - `perencanaan-kebutuhan`, sub-modul Pencegahan, SIMPEL DESA, dan migrasi Alembic.
 
 **Aturan hak akses:** akun dan kata sandi hanya ada di EGOV. Setiap aplikasi menyimpan sendiri username, ID akun EGOV, dan level aksesnya, dan akses di satu aplikasi tidak berlaku di aplikasi lain. Akun tanpa level akses ditolak. *Administrator utama* mengelola semua pengguna. *Administrator modul* (`admin_modul`) hanya mendaftarkan dan mengatur pengguna biasa di aplikasinya, tidak bisa mengatur sesama administrator, dan tidak melihat data pengawasan.
