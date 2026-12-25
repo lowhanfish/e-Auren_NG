@@ -29,3 +29,12 @@ export function formatTanggalID(isoDate: string): string {
     year: "numeric",
   }).format(date);
 }
+
+/** "2026-05" menjadi "Mei 2026". */
+export function formatPeriodeBulan(periode: string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(periode);
+  if (!match) return periode;
+  return new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(
+    new Date(Number(match[1]), Number(match[2]) - 1, 1),
+  );
+}
