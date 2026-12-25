@@ -9,7 +9,11 @@ from app.api.deps import (
     get_db_simpeg,
 )
 from app.api.v1.endpoints.auth.schema import AuthSessionResponse, LoginRequest, UserProfileDTO
-from app.api.v1.endpoints.auth.service import authenticate_user, resolve_current_access
+from app.api.v1.endpoints.auth.service import (
+    authenticate_user,
+    resolve_current_access,
+    resolve_current_identity,
+)
 from app.core.cookies import REFRESH_TOKEN_COOKIE, clear_auth_cookies, set_auth_cookies
 from app.core.exceptions import UnauthorizedException
 from app.core.security import create_token_pair, decode_refresh_token
@@ -59,6 +63,8 @@ async def refresh_session(
     request: Request,
     response: Response,
     db: AsyncSession = Depends(get_db_eaurel),
+    egov_db: AsyncSession | None = Depends(get_db_egov),
+    simpeg_db: AsyncSession | None = Depends(get_db_simpeg),
 ) -> ApiResponse[AuthSessionResponse]:
     refresh_token = request.cookies.get(REFRESH_TOKEN_COOKIE)
     if not refresh_token:
@@ -76,6 +82,7 @@ async def refresh_session(
         "unit_kerja": payload.get("unit_kerja"),
     }
     claims |= await resolve_current_access(db, claims["sub"])
+    claims |= await resolve_current_identity(egov_db, simpeg_db, claims["egov_user_id"])
     new_access, new_refresh = create_token_pair(claims)
     csrf_token = set_auth_cookies(response, new_access, new_refresh)
     user = UserProfileDTO(id=claims["sub"], **claims)

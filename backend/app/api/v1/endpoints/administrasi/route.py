@@ -38,13 +38,26 @@ async def _cari_egov(db: AsyncSession | None, stmt) -> list[EgovUser]:
 async def list_pengguna(
     _: AuthenticatedUser = Depends(_superadmin),
     db: AsyncSession = Depends(get_db_eaurel),
+    egov_db: AsyncSession | None = Depends(get_db_egov),
 ) -> ApiListResponse[PenggunaResponse]:
     rows = list((await db.execute(select(UserAccess).order_by(UserAccess.username))).scalars())
+    data = [PenggunaResponse.model_validate(r) for r in rows]
+    # Username dan NIP milik EGOV; salinan di e-Aurel hanya label cadangan saat EGOV mati
+    try:
+        ids = [r.egov_user_id for r in rows]
+        akun = {
+            a.id: a for a in await _cari_egov(egov_db, select(EgovUser).where(EgovUser.id.in_(ids)))
+        }
+    except AppException:
+        akun = {}
+    for item in data:
+        if terkini := akun.get(item.egov_user_id):
+            item.username, item.nip = terkini.username, terkini.nama_nip
     return ApiListResponse(
         statusCode=status.HTTP_200_OK,
         message="Daftar pengguna berhasil dimuat.",
         total=len(rows),
-        data=[PenggunaResponse.model_validate(r) for r in rows],
+        data=data,
         meta=PaginationMeta(total=len(rows), skip=0, limit=len(rows)),
     )
 

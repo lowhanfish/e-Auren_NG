@@ -118,6 +118,28 @@ async def _fetch_simpeg_profile(
         return {}
 
 
+async def resolve_current_identity(
+    egov_session: AsyncSession | None, simpeg_session: AsyncSession | None, egov_user_id: str
+) -> dict[str, str | None]:
+    """Identitas terkini dari EGOV dan SIMPEG, supaya perubahan akun di sana ikut berlaku di sini.
+
+    Bila EGOV sedang tidak terjangkau, sesi berjalan memakai identitas terakhirnya.
+    """
+    if egov_session is None or egov_user_id.startswith("demo-"):
+        return {}
+    try:
+        stmt = select(EgovUser).where(EgovUser.id == egov_user_id).limit(1)
+        akun = (await egov_session.execute(stmt)).scalar_one_or_none()
+    except Exception as exc:
+        logger.warning("EGOV tidak terjangkau saat memperbarui sesi: %s", exc)
+        return {}
+    if akun is None:
+        raise UnauthorizedException(message="Akun Anda tidak lagi ditemukan di EGOV.")
+    profil = await _fetch_simpeg_profile(simpeg_session, akun.nama_nip)
+    identitas = {"username": akun.username, "nip": akun.nama_nip}
+    return identitas | {k: profil[k] for k in ("nama", "jabatan", "unit_kerja") if profil.get(k)}
+
+
 async def authenticate_user(
     *,
     identifier: str,

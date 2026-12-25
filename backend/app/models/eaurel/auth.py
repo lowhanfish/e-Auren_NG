@@ -8,6 +8,7 @@ class UserAccess(OperationalBaseMixin, EaurelBase):
     """Role & Irban scoping table inside eaurel DB.
 
     Identitas autentikasi tetap bersumber dari EGOV (egov_user_id) dan biodata dari SIMPEG.
+    username dan nip di sini hanya label cadangan, tidak pernah dipakai untuk login.
     """
 
     __tablename__ = "user_access"

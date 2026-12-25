@@ -18,7 +18,7 @@ NIP = "198001012005011001"
 
 
 @pytest.fixture
-async def pegawai(client: AsyncClient) -> AsyncIterator[None]:
+async def pegawai(client: AsyncClient) -> AsyncIterator[AsyncSession]:
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     async with engine.begin() as conn:
         await conn.run_sync(EgovBase.metadata.create_all)
@@ -52,12 +52,12 @@ async def pegawai(client: AsyncClient) -> AsyncIterator[None]:
         overrides = client._transport.app.dependency_overrides  # type: ignore[attr-defined]
         overrides[get_db_egov] = override
         overrides[get_db_simpeg] = override
-        yield
+        yield db
     await engine.dispose()
 
 
 async def test_alur_login_pegawai(
-    client: AsyncClient, db_session: AsyncSession, pegawai: None
+    client: AsyncClient, db_session: AsyncSession, pegawai: AsyncSession
 ) -> None:
     async def login(identifier: str, password: str):
         return await client.post(LOGIN, json={"identifier": identifier, "password": password})
@@ -81,8 +81,23 @@ async def test_alur_login_pegawai(
         assert (user["nama"], user["jabatan"]) == ("BUDI, S.E.", "Auditor Muda")
         assert (user["role"], user["irban_id"]) == ("auditor", "irban-1")
 
+    # Username dan sandi diganti di EGOV: hak akses tetap, tanpa mengubah apa pun di e-Aurel
+    akun = await pegawai.get(EgovUser, "abc123xyz")
+    assert akun is not None
+    akun.username, akun.password = "nama_baru", hash_password("sandi-baru")
+    await pegawai.commit()
+    sesi = (await client.post("/api/v1/auth/refresh")).json()["data"]["user"]
+    assert (sesi["username"], sesi["role"]) == ("nama_baru", "auditor")
+    assert (await login("pegawai", "uji")).status_code == 401
+    assert (await login("nama_baru", "uji")).status_code == 401
+    baru = await login("nama_baru", "sandi-baru")
+    assert baru.json()["data"]["user"]["role"] == "auditor"
+    await login("inspektur", "x")
+    daftar_akun = (await client.get("/api/v1/administrasi/pengguna")).json()["data"]
+    assert daftar_akun[0]["username"] == "nama_baru"
+
     akses = await db_session.get(UserAccess, daftar.json()["data"]["id"])
     assert akses is not None
     akses.is_active = False
     await db_session.commit()
-    assert "dinonaktifkan" in (await login("pegawai", "uji")).json()["message"]
+    assert "dinonaktifkan" in (await login("nama_baru", "sandi-baru")).json()["message"]
