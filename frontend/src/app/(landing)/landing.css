@@ -1,4 +1,4 @@
-/* e-Aurel Landing Portal Styles — Sculptural 3D Typography & SIPATUH Document Scene */
+/* e-Aurel Landing Portal Styles — Hero & SIPATUH Document Scene */
 
 .ea-hero {
   position: relative;
@@ -7,67 +7,18 @@
   overflow: hidden;
 }
 
-.ea-hero-title-wrap {
-  perspective: 1100px;
-}
-
 .ea-hero-h1 {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.04em;
-  font-size: clamp(2.9rem, 5.4vw, 4.9rem);
-  font-weight: 900;
-  line-height: 0.96;
-  letter-spacing: -0.055em;
+  max-width: 15em;
+  font-size: clamp(1.95rem, 3.3vw, 2.85rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   color: var(--ink);
-}
-
-/* Crisp solid-extruded architectural lettering — zero blur, zero neon */
-.ea-hero-word {
-  display: inline-block;
-  color: var(--ink);
-  text-shadow:
-    1px 1px 0 color-mix(in srgb, var(--line) 85%, #000 15%),
-    2px 2px 0 color-mix(in srgb, var(--line) 65%, #000 35%),
-    3px 3px 0 color-mix(in srgb, var(--line) 45%, #000 55%);
-}
-
-[data-theme="dark"] .ea-hero-word {
-  color: #f4f7fb;
-  text-shadow:
-    1px 1px 0 color-mix(in srgb, var(--surface-elevated) 90%, var(--brand) 10%),
-    2px 2px 0 color-mix(in srgb, var(--canvas) 80%, #000 20%),
-    3px 3px 0 rgba(0, 0, 0, 0.55);
 }
 
 .ea-hero-word-accent {
-  position: relative;
-  display: inline-block;
+  display: block;
   color: var(--brand);
-  text-shadow:
-    1px 1px 0 color-mix(in srgb, var(--brand) 62%, #000 38%),
-    2px 2px 0 color-mix(in srgb, var(--brand) 48%, #000 52%),
-    3px 3px 0 color-mix(in srgb, var(--brand) 36%, #000 64%);
-}
-
-[data-theme="light"] .ea-hero-word-accent {
-  color: var(--brand);
-  text-shadow:
-    1px 1px 0 color-mix(in srgb, var(--brand) 32%, #ffffff 68%),
-    2px 2px 0 color-mix(in srgb, var(--brand) 45%, #cbd5e1 55%),
-    3px 3px 0 color-mix(in srgb, var(--brand) 62%, #1e293b 38%);
-}
-
-.ea-hero-word-accent::after {
-  content: "";
-  position: absolute;
-  left: 2px;
-  bottom: -6px;
-  width: 92%;
-  height: 6px;
-  border-radius: 99px;
-  background: var(--accent);
 }
 
 @keyframes eaFloatScene {

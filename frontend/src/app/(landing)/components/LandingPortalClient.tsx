@@ -140,7 +140,7 @@ export function LandingPortalClient() {
         </div>
       </header>
 
-      {/* Hero Section with Three.js + Crisp Solid-3D Typography + 3D Document Stack */}
+      {/* Hero Section with Three.js + 3D Document Stack */}
       <section id="beranda" className="ea-hero">
         <HeroThreeCanvas />
         <div className="relative z-10 mx-auto grid max-w-[1220px] items-center gap-12 px-5 py-14 sm:px-7 lg:grid-cols-[1.08fr_0.92fr] lg:py-16">
@@ -153,13 +153,9 @@ export function LandingPortalClient() {
               e-Aurel / Pengawasan Terintegrasi
             </div>
 
-            <div className="ea-hero-title-wrap mb-8">
-              <h1 className="ea-hero-h1">
-                <span className="ea-hero-word">Rencanakan.</span>
-                <span className="ea-hero-word">Awasi.</span>
-                <span className="ea-hero-word-accent">Tuntaskan.</span>
-              </h1>
-            </div>
+            <h1 className="ea-hero-h1 mb-5">
+              Rencanakan. Awasi. <span className="ea-hero-word-accent">Tuntaskan.</span>
+            </h1>
 
             <p className="mb-7 max-w-lg text-[15px] font-medium leading-7 text-muted">
               Portal satu pintu Inspektorat Daerah Kabupaten Konawe Selatan yang menyatukan{" "}
