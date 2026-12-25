@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-palette="silver">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Aurel — Inspektorat Daerah Kabupaten Konawe Selatan</title>
+  <link rel="icon" type="image/png" href="./assets/konawe-selatan.png" />
+  <style>
+    /* ---------------- Exact siPatuh Amber Palette (Light + Dark) ---------------- */
+    :root,
+    [data-palette="amber"][data-theme="light"] {
+      --canvas: #f5f4f0;
+      --surface: #ffffff;
+      --ink: #1d2b3c;
+      --muted: #526276;
+      --line: #dce1e7;
+      --brand: #885e22;
+      --brand-strong: #684516;
+      --brand-soft: #f5ebda;
+      --accent: #e8c48a;
+      --accent-ink: #241b0f;
+      --accent-hover: #f0d29f;
+      --hero-bg: radial-gradient(ellipse at 80% 38%, rgba(231, 212, 170, 0.48), transparent 58%), #f8f7f3;
+      --header-bg: rgba(255, 253, 247, 0.9);
+      --card-hover-shadow: 0 16px 36px rgba(35, 52, 72, 0.12);
+      --footer-bg: #141f2e;
+      --doc-bg: linear-gradient(125deg, #fffaf0, #dfd4bf);
+      --doc-ink: #17222c;
+      --doc-line: rgba(25, 35, 46, 0.16);
+      --pill-bg: rgba(255, 249, 236, 0.92);
+      --pill-border: #d9c39e;
+      --shield-bg: linear-gradient(135deg, #fff1c8, #9f7c44 42%, #f0d7a5 62%, #806139);
+      --shield-border: #f2d9aa;
+      --shield-edge: #654c2d;
+      --shield-ink: #392e20;
+      --doc-track: #9b8051;
+      --strip-bg: #ffffff;
+      --strip-border: #dce1e7;
+      --strip-ink: #1d2b3c;
+      --strip-muted: #526276;
+    }
+
+    [data-palette="amber"][data-theme="dark"] {
+      --canvas: #080e17;
+      --surface: #131e2c;
+      --ink: #f3f0e8;
+      --muted: #acb8c8;
+      --line: #2c3a4b;
+      --brand: #e8c48a;
+      --brand-strong: #f0d6aa;
+      --brand-soft: #302d29;
+      --accent: #e8c48a;
+      --accent-ink: #241b0f;
+      --accent-hover: #f0d29f;
+      --hero-bg: radial-gradient(ellipse at 82% 40%, rgba(42, 60, 76, 0.55), transparent 52%), #080e17;
+      --header-bg: rgba(8, 14, 23, 0.85);
+      --card-hover-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+      --footer-bg: #050a11;
+      --doc-bg: linear-gradient(125deg, #fff8e8, #cfc6b5);
+      --doc-ink: #17222c;
+      --doc-line: rgba(25, 35, 46, 0.18);
+      --pill-bg: rgba(232, 196, 138, 0.1);
+      --pill-border: rgba(232, 196, 138, 0.3);
+      --shield-bg: linear-gradient(135deg, #fff1c8, #9f7c44 42%, #f0d7a5 62%, #806139);
+      --shield-border: #f2d9aa;
+      --shield-edge: #654c2d;
+      --shield-ink: #392e20;
+      --doc-track: #9b8051;
+      --strip-bg: rgba(255, 255, 255, 0.04);
+      --strip-border: rgba(255, 255, 255, 0.12);
+      --strip-ink: #ffffff;
+      --strip-muted: rgba(255, 255, 255, 0.62);
+    }
+
+    /* ---------------- Merah Maroon Executive Palette (Light + Dark) ---------------- */
+    [data-palette="maroon"][data-theme="light"] {
+      --canvas: #f8f5f5;
+      --surface: #ffffff;
+      --ink: #221619;
+      --muted: #645458;
+      --line: #e4dcde;
+      --brand: #7f1d2d;
+      --brand-strong: #5c131f;
+      --brand-soft: #f6e7ea;
+      --accent: #881b2e;
+      --accent-ink: #ffffff;
+      --accent-hover: #6d1424;
+      --hero-bg: radial-gradient(ellipse at 82% 38%, rgba(180, 92, 108, 0.2), transparent 56%), #fbf8f8;
+      --header-bg: rgba(255, 252, 252, 0.9);
+      --card-hover-shadow: 0 16px 36px rgba(127, 29, 45, 0.12);
+      --footer-bg: #1e0e13;
+      --doc-bg: linear-gradient(125deg, #fffafa, #ebd9dc);
+      --doc-ink: #261419;
+      --doc-line: rgba(38, 20, 25, 0.15);
+      --pill-bg: #fdf2f4;
+      --pill-border: #e3c2c8;
+      --shield-bg: linear-gradient(135deg, #d46b7d, #7f1d2d 42%, #b54558 65%, #5c131f);
+      --shield-border: #ecc3ca;
+      --shield-edge: #460e17;
+      --shield-ink: #fff4f6;
+      --doc-track: #8c2638;
+      --strip-bg: #ffffff;
+      --strip-border: #e4dcde;
+      --strip-ink: #221619;
+      --strip-muted: #645458;
+    }
+
+    [data-palette="maroon"][data-theme="dark"] {
+      --canvas: #12080b;
+      --surface: #1d0f14;
+      --ink: #f6eff0;
+      --muted: #bfaeba;
+      --line: #3b232a;
+      --brand: #e38896;
+      --brand-strong: #f0aab5;
+      --brand-soft: #311720;
+      --accent: #a6253b;
+      --accent-ink: #ffffff;
+      --accent-hover: #be2f48;
+      --hero-bg: radial-gradient(ellipse at 82% 40%, rgba(127, 29, 45, 0.42), transparent 54%), #12080b;
+      --header-bg: rgba(18, 8, 11, 0.88);
+      --card-hover-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      --footer-bg: #0b0406;
+      --doc-bg: linear-gradient(125deg, #fff5f6, #dfc6ca);
+      --doc-ink: #261419;
+      --doc-line: rgba(38, 20, 25, 0.16);
+      --pill-bg: rgba(227, 136, 150, 0.12);
+      --pill-border: rgba(227, 136, 150, 0.34);
+      --shield-bg: linear-gradient(135deg, #d46b7d, #7f1d2d 42%, #b54558 65%, #5c131f);
+      --shield-border: #ecc3ca;
+      --shield-edge: #460e17;
+      --shield-ink: #fff4f6;
+      --doc-track: #8c2638;
+      --strip-bg: rgba(255, 255, 255, 0.04);
+      --strip-border: rgba(255, 255, 255, 0.12);
+      --strip-ink: #ffffff;
+      --strip-muted: rgba(255, 255, 255, 0.64);
+    }
+
+    /* ---------------- Extra Themes: Biru Terang, Gold, Silver, Hijau Terang ---------------- */
+    [data-palette="blue"][data-theme="light"] {
+      --canvas: #f2f7fc; --surface: #ffffff; --ink: #0f2540; --muted: #4b6584; --line: #d4e3f2;
+      --brand: #0284c7; --brand-strong: #0369a1; --brand-soft: #e0f2fe;
+      --accent: #0ea5e9; --accent-ink: #ffffff; --accent-hover: #0284c7;
+      --hero-bg: radial-gradient(ellipse at 82% 38%, rgba(56, 189, 248, 0.24), transparent 56%), #f6fbff;
+      --header-bg: rgba(255, 255, 255, 0.9); --card-hover-shadow: 0 16px 36px rgba(2, 132, 199, 0.14);
+      --footer-bg: #0c2238; --doc-bg: linear-gradient(125deg, #f8fcff, #d4e8f8); --doc-ink: #0f2540; --doc-line: rgba(15,37,64,0.15);
+      --pill-bg: #eef8ff; --pill-border: #bae6fd;
+      --shield-bg: linear-gradient(135deg, #7dd3fc, #0284c7 45%, #38bdf8 70%, #0369a1); --shield-border: #bae6fd; --shield-edge: #075985; --shield-ink: #f0f9ff;
+      --doc-track: #0284c7; --strip-bg: #ffffff; --strip-border: #d4e3f2; --strip-ink: #0f2540; --strip-muted: #4b6584;
+    }
+    [data-palette="blue"][data-theme="dark"] {
+      --canvas: #071322; --surface: #0e2038; --ink: #edf6ff; --muted: #9ab5d1; --line: #1f3b5c;
+      --brand: #38bdf8; --brand-strong: #7dd3fc; --brand-soft: #103252;
+      --accent: #0ea5e9; --accent-ink: #051b2c; --accent-hover: #38bdf8;
+      --hero-bg: radial-gradient(ellipse at 82% 40%, rgba(14, 165, 233, 0.34), transparent 54%), #071322;
+      --header-bg: rgba(7, 19, 34, 0.88); --card-hover-shadow: 0 18px 40px rgba(0,0,0,0.48);
+      --footer-bg: #040b14; --doc-bg: linear-gradient(125deg, #f0f9ff, #cbe3f5); --doc-ink: #0f2540; --doc-line: rgba(15,37,64,0.15);
+      --pill-bg: rgba(56, 189, 248, 0.12); --pill-border: rgba(56, 189, 248, 0.34);
+      --shield-bg: linear-gradient(135deg, #7dd3fc, #0284c7 45%, #38bdf8 70%, #0369a1); --shield-border: #bae6fd; --shield-edge: #075985; --shield-ink: #f0f9ff;
+      --doc-track: #0284c7; --strip-bg: rgba(255,255,255,0.04); --strip-border: rgba(255,255,255,0.12); --strip-ink: #fff; --strip-muted: rgba(255,255,255,0.65);
+    }
+
+    [data-palette="gold"][data-theme="light"] {
+      --canvas: #f5f4f0; --surface: #ffffff; --ink: #1d2b3c; --muted: #526276; --line: #dce1e7;
+      --brand: #885e22; --brand-strong: #684516; --brand-soft: #f5ebda;
+      --accent: #e8c48a; --accent-ink: #241b0f; --accent-hover: #f0d29f;
+      --hero-bg: radial-gradient(ellipse at 80% 38%, rgba(231, 212, 170, 0.5), transparent 58%), #f8f7f3;
+      --header-bg: rgba(255, 253, 247, 0.9); --card-hover-shadow: 0 16px 36px rgba(35, 52, 72, 0.12);
+      --footer-bg: #141f2e; --doc-bg: linear-gradient(125deg, #fffaf0, #dfd4bf); --doc-ink: #17222c; --doc-line: rgba(25,35,46,0.16);
+      --pill-bg: rgba(255,249,236,0.92); --pill-border: #d9c39e;
+      --shield-bg: linear-gradient(135deg, #fff1c8, #9f7c44 42%, #f0d7a5 62%, #806139); --shield-border: #f2d9aa; --shield-edge: #654c2d; --shield-ink: #392e20;
+      --doc-track: #9b8051; --strip-bg: #ffffff; --strip-border: #dce1e7; --strip-ink: #1d2b3c; --strip-muted: #526276;
+    }
+    [data-palette="gold"][data-theme="dark"] {
+      --canvas: #080e17; --surface: #131e2c; --ink: #f3f0e8; --muted: #acb8c8; --line: #2c3a4b;
+      --brand: #e8c48a; --brand-strong: #f0d6aa; --brand-soft: #302d29;
+      --accent: #e8c48a; --accent-ink: #241b0f; --accent-hover: #f0d29f;
+      --hero-bg: radial-gradient(ellipse at 82% 40%, rgba(42, 60, 76, 0.55), transparent 52%), #080e17;
+      --header-bg: rgba(8, 14, 23, 0.85); --card-hover-shadow: 0 18px 40px rgba(0,0,0,0.42);
+      --footer-bg: #050a11; --doc-bg: linear-gradient(125deg, #fff8e8, #cfc6b5); --doc-ink: #17222c; --doc-line: rgba(25,35,46,0.18);
+      --pill-bg: rgba(232,196,138,0.1); --pill-border: rgba(232,196,138,0.3);
+      --shield-bg: linear-gradient(135deg, #fff1c8, #9f7c44 42%, #f0d7a5 62%, #806139); --shield-border: #f2d9aa; --shield-edge: #654c2d; --shield-ink: #392e20;
+      --doc-track: #9b8051; --strip-bg: rgba(255,255,255,0.04); --strip-border: rgba(255,255,255,0.12); --strip-ink: #fff; --strip-muted: rgba(255,255,255,0.62);
+    }
+
+    [data-palette="silver"][data-theme="light"] {
+      --canvas: #f3f4f6; --surface: #ffffff; --ink: #1e242b; --muted: #5a6573; --line: #d6dce3;
+      --brand: #475569; --brand-strong: #334155; --brand-soft: #e8ecf1;
+      --accent: #334155; --accent-ink: #ffffff; --accent-hover: #1e293b;
+      --hero-bg: radial-gradient(ellipse at 82% 38%, rgba(148, 163, 184, 0.28), transparent 56%), #f8fafc;
+      --header-bg: rgba(255, 255, 255, 0.9); --card-hover-shadow: 0 16px 36px rgba(51, 65, 85, 0.14);
+      --footer-bg: #11161d; --doc-bg: linear-gradient(125deg, #ffffff, #dfe4ea); --doc-ink: #1e242b; --doc-line: rgba(30,36,43,0.15);
+      --pill-bg: #f1f5f9; --pill-border: #cbd5e1;
+      --shield-bg: linear-gradient(135deg, #f1f5f9, #64748b 45%, #cbd5e1 70%, #475569); --shield-border: #e2e8f0; --shield-edge: #334155; --shield-ink: #1e293b;
+      --doc-track: #64748b; --strip-bg: #ffffff; --strip-border: #d6dce3; --strip-ink: #1e242b; --strip-muted: #5a6573;
+    }
+    [data-palette="silver"][data-theme="dark"] {
+      --canvas: #0f1318; --surface: #181e26; --ink: #f1f5f9; --muted: #a1acb9; --line: #2c3542;
+      --brand: #cbd5e1; --brand-strong: #e2e8f0; --brand-soft: #26303d;
+      --accent: #cbd5e1; --accent-ink: #0f172a; --accent-hover: #e2e8f0;
+      --hero-bg: radial-gradient(ellipse at 82% 40%, rgba(148, 163, 184, 0.22), transparent 54%), #0f1318;
+      --header-bg: rgba(15, 19, 24, 0.88); --card-hover-shadow: 0 18px 40px rgba(0,0,0,0.5);
+      --footer-bg: #080b0e; --doc-bg: linear-gradient(125deg, #f8fafc, #d5dde6); --doc-ink: #1e242b; --doc-line: rgba(30,36,43,0.15);
+      --pill-bg: rgba(203,213,225,0.12); --pill-border: rgba(203,213,225,0.3);
+      --shield-bg: linear-gradient(135deg, #f1f5f9, #64748b 45%, #cbd5e1 70%, #475569); --shield-border: #e2e8f0; --shield-edge: #334155; --shield-ink: #1e293b;
+      --doc-track: #64748b; --strip-bg: rgba(255,255,255,0.04); --strip-border: rgba(255,255,255,0.12); --strip-ink: #fff; --strip-muted: rgba(255,255,255,0.65);
+    }
+
+    [data-palette="amber"][data-theme="light"] {
+      --canvas: #fbf8ef; --surface: #ffffff; --ink: #291f0d; --muted: #695838; --line: #e9dec2;
+      --brand: #b45309; --brand-strong: #92400e; --brand-soft: #fef3c7;
+      --accent: #f59e0b; --accent-ink: #231602; --accent-hover: #fbbf24;
+      --hero-bg: radial-gradient(ellipse at 82% 38%, rgba(251, 191, 36, 0.28), transparent 56%), #fffdf5;
+      --header-bg: rgba(255, 253, 245, 0.9); --card-hover-shadow: 0 16px 36px rgba(180, 83, 9, 0.14);
+      --footer-bg: #1e1609; --doc-bg: linear-gradient(125deg, #fffdf2, #f1e1b5); --doc-ink: #291f0d; --doc-line: rgba(41,31,13,0.15);
+      --pill-bg: #fffbeb; --pill-border: #fcd34d;
+      --shield-bg: linear-gradient(135deg, #fde68a, #d97706 45%, #fbbf24 70%, #b45309); --shield-border: #fef08a; --shield-edge: #78350f; --shield-ink: #2d1803;
+      --doc-track: #d97706; --strip-bg: #ffffff; --strip-border: #e9dec2; --strip-ink: #291f0d; --strip-muted: #695838;
+    }
+    [data-palette="amber"][data-theme="dark"] {
+      --canvas: #141007; --surface: #1f190c; --ink: #fef9ec; --muted: #cbb992; --line: #3d3118;
+      --brand: #fbbf24; --brand-strong: #fcd34d; --brand-soft: #36280d;
+      --accent: #f59e0b; --accent-ink: #1e1302; --accent-hover: #fbbf24;
+      --hero-bg: radial-gradient(ellipse at 82% 40%, rgba(245, 158, 11, 0.28), transparent 54%), #141007;
+      --header-bg: rgba(20, 16, 7, 0.88); --card-hover-shadow: 0 18px 40px rgba(0,0,0,0.5);
+      --footer-bg: #0c0904; --doc-bg: linear-gradient(125deg, #fffbeb, #ebd59b); --doc-ink: #291f0d; --doc-line: rgba(41,31,13,0.15);
+      --pill-bg: rgba(251,191,36,0.12); --pill-border: rgba(251,191,36,0.34);
+      --shield-bg: linear-gradient(135deg, #fde68a, #d97706 45%, #fbbf24 70%, #b45309); --shield-border: #fef08a; --shield-edge: #78350f; --shield-ink: #2d1803;
+      --doc-track: #d97706; --strip-bg: rgba(255,255,255,0.04); --strip-border: rgba(255,255,255,0.12); --strip-ink: #fff; --strip-muted: rgba(255,255,255,0.65);
+    }
+
+    [data-palette="green"][data-theme="light"] {
+      --canvas: #f2f9f5; --surface: #ffffff; --ink: #0f291e; --muted: #4a6b5d; --line: #cfe6db;
+      --brand: #059669; --brand-strong: #047857; --brand-soft: #d1fae5;
+      --accent: #10b981; --accent-ink: #ffffff; --accent-hover: #059669;
+      --hero-bg: radial-gradient(ellipse at 82% 38%, rgba(52, 211, 153, 0.24), transparent 56%), #f6fcf9;
+      --header-bg: rgba(255, 255, 255, 0.9); --card-hover-shadow: 0 16px 36px rgba(5, 150, 105, 0.14);
+      --footer-bg: #0b2218; --doc-bg: linear-gradient(125deg, #f5fdf9, #cae9db); --doc-ink: #0f291e; --doc-line: rgba(15,41,30,0.15);
+      --pill-bg: #ecfdf5; --pill-border: #6ee7b7;
+      --shield-bg: linear-gradient(135deg, #6ee7b7, #059669 45%, #34d399 70%, #047857); --shield-border: #a7f3d0; --shield-edge: #065f46; --shield-ink: #ecfdf5;
+      --doc-track: #059669; --strip-bg: #ffffff; --strip-border: #cfe6db; --strip-ink: #0f291e; --strip-muted: #4a6b5d;
+    }
+    [data-palette="green"][data-theme="dark"] {
+      --canvas: #071711; --surface: #0e261d; --ink: #ecfdf5; --muted: #9cc4b3; --line: #1e4234;
+      --brand: #34d399; --brand-strong: #6ee7b7; --brand-soft: #12382a;
+      --accent: #10b981; --accent-ink: #052217; --accent-hover: #34d399;
+      --hero-bg: radial-gradient(ellipse at 82% 40%, rgba(16, 185, 129, 0.3), transparent 54%), #071711;
+      --header-bg: rgba(7, 23, 17, 0.88); --card-hover-shadow: 0 18px 40px rgba(0,0,0,0.48);
+      --footer-bg: #040e0a; --doc-bg: linear-gradient(125deg, #ecfdf5, #c3e6d6); --doc-ink: #0f291e; --doc-line: rgba(15,41,30,0.15);
+      --pill-bg: rgba(52,211,153,0.12); --pill-border: rgba(52,211,153,0.34);
+      --shield-bg: linear-gradient(135deg, #6ee7b7, #059669 45%, #34d399 70%, #047857); --shield-border: #a7f3d0; --shield-edge: #065f46; --shield-ink: #ecfdf5;
+      --doc-track: #059669; --strip-bg: rgba(255,255,255,0.04); --strip-border: rgba(255,255,255,0.12); --strip-ink: #fff; --strip-muted: rgba(255,255,255,0.65);
+    }
+
+    /* ---------------- Theme Settings Popover ---------------- */
+    .settings-wrap { position: relative; }
+    .settings-popover {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 256px; z-index: 60;
+      padding: 14px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--line);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      display: none;
+    }
+    .settings-popover.open { display: block; }
+    .sp-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .sp-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+    .sp-mode-btn {
+      padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--canvas); color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .sp-mode-btn.active { background: var(--brand-soft); color: var(--brand); border-color: var(--brand); }
+    .sp-palette-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .sp-color {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--canvas); color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .sp-color:hover { border-color: var(--brand); }
+    .sp-color.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+    .sp-dot { width: 14px; height: 14px; border-radius: 99px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.12); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Geist", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background 0.28s ease, color 0.28s ease;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 28px; }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1), transform 0.65s cubic-bezier(0.22,1,0.36,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ---------------- Header (siPatuh style) ---------------- */
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo-tile {
+      display: flex; align-items: center; gap: 7px;
+      height: 46px; padding: 0 11px; border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+    .logo-tile img { height: 30px; width: auto; object-fit: contain; }
+    .logo-tile span { width: 1px; height: 20px; background: #e2e8f0; }
+    .brand-title { font-size: 18px; font-weight: 900; letter-spacing: -0.04em; color: var(--ink); line-height: 1.1; }
+    .brand-title b { color: var(--brand); }
+    .brand-sub { font-size: 11px; font-weight: 500; color: var(--muted); }
+
+    .nav { display: flex; align-items: center; gap: 22px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .nav a:hover { color: var(--brand); }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-width: 38px; height: 38px; padding: 0 11px;
+      border-radius: 11px; font-size: 11.5px; font-weight: 600;
+      color: var(--brand); background: var(--brand-soft);
+      border: 1px solid color-mix(in srgb, var(--brand) 32%, transparent);
+    }
+    .theme-toggle:hover { border-color: var(--brand); }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 12px; border: none;
+      background: var(--accent); color: var(--accent-ink);
+      font-size: 13px; font-weight: 700;
+      transition: transform 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { transform: translateY(-1px); background: var(--accent-hover); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      font-size: 13px; font-weight: 700;
+      transition: border-color 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-secondary:hover { border-color: var(--brand); color: var(--brand); }
+
+    /* ---------------- Hero with Three.js + siPatuh 3D Document Stack ---------------- */
+    .hero {
+      position: relative;
+      background: var(--hero-bg);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+    }
+    #hero-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+    .hero-grid {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1.06fr 0.94fr;
+      gap: 44px; align-items: center;
+      padding: 58px 0 64px;
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--brand); background: var(--pill-bg); border: 1px solid var(--pill-border);
+      margin-bottom: 22px;
+    }
+    .hero-pill i {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--brand);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent);
+    }
+    /* ---------------- Creative Sculptural 3D Hero Typography ---------------- */
+    .hero-title-3d-wrap {
+      perspective: 1100px;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      margin: 0;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--t3d-x, 3deg)) rotateY(var(--t3d-y, -3deg));
+      transition: transform 0.2s ease-out;
+    }
+    .h3d-line {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 12px;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+    }
+    .h3d-num {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--brand);
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+      transform: translateY(-0.55em) translateZ(18px);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--brand) 38%, transparent);
+      background: var(--pill-bg);
+    }
+
+    /* Word 1: Rencanakan. — Architectural bold sans, sculpted 3D bevel */
+    .w-plan {
+      font-size: clamp(2.1rem, 3.8vw, 3.45rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: color-mix(in srgb, var(--ink) 86%, #ffffff 14%);
+      transform: translateZ(20px);
+      text-shadow:
+        -1px -1px 0 rgba(255, 255, 255, 0.7),
+        1px 1px 0 color-mix(in srgb, var(--ink) 40%, #cbd5e1 60%),
+        2px 2px 0 color-mix(in srgb, var(--ink) 50%, #94a3b8 50%),
+        3px 3px 0 color-mix(in srgb, var(--ink) 62%, #64748b 38%),
+        4px 4px 0 color-mix(in srgb, var(--ink) 74%, #334155 26%),
+        6px 10px 14px rgba(15, 23, 42, 0.16),
+        10px 16px 24px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .w-plan {
+      color: var(--ink);
+      text-shadow:
+        0 1px 0 color-mix(in srgb, var(--ink) 66%, #000 34%),
+        0 2px 0 color-mix(in srgb, var(--ink) 56%, #000 44%),
+        0 3px 0 color-mix(in srgb, var(--ink) 46%, #000 54%),
+        0 4px 0 color-mix(in srgb, var(--ink) 36%, #000 64%),
+        0 10px 18px rgba(0, 0, 0, 0.28);
+    }
+    .line-plan { margin-left: 2px; }
+
+    /* Word 2: Awasi. — Expressive italic serif, offset right for editorial flow */
+    .line-watch { margin-left: clamp(20px, 4.5vw, 64px); margin-top: -2px; }
+    .w-watch {
+      font-family: Georgia, "Times New Roman", Cambria, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(2.55rem, 4.7vw, 4.25rem);
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      color: color-mix(in srgb, var(--brand) 88%, #ffffff 12%);
+      transform: translateZ(34px) rotate(-1deg);
+      text-shadow:
+        -1px -1px 0 rgba(255, 255, 255, 0.78),
+        1px 1px 0 color-mix(in srgb, var(--brand) 48%, #ffffff 52%),
+        2px 2px 0 color-mix(in srgb, var(--brand) 62%, #d1d5db 38%),
+        3px 3px 0 color-mix(in srgb, var(--brand) 78%, #1e293b 22%),
+        4px 4px 0 color-mix(in srgb, var(--brand) 72%, #000 28%),
+        5px 5px 0 color-mix(in srgb, var(--brand) 58%, #000 42%),
+        8px 13px 20px color-mix(in srgb, var(--brand) 26%, rgba(15, 23, 42, 0.14));
+    }
+    [data-theme="dark"] .w-watch {
+      color: var(--brand);
+      text-shadow:
+        0 1px 0 color-mix(in srgb, var(--brand) 78%, #000 22%),
+        0 2px 0 color-mix(in srgb, var(--brand) 68%, #000 32%),
+        0 3px 0 color-mix(in srgb, var(--brand) 58%, #000 42%),
+        0 4px 0 color-mix(in srgb, var(--brand) 48%, #000 52%),
+        0 5px 0 color-mix(in srgb, var(--brand) 38%, #000 62%),
+        0 14px 24px color-mix(in srgb, var(--brand) 30%, transparent);
+    }
+    .w-watch-line {
+      display: inline-block;
+      width: 44px;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--brand), transparent);
+      transform: translateY(-0.32em);
+      opacity: 0.7;
+    }
+
+    /* Word 3: Tuntaskan. — Monumental 3D hero focal piece */
+    .line-done { margin-left: clamp(6px, 1.5vw, 18px); margin-top: 2px; }
+    .w-done {
+      position: relative;
+      display: inline-block;
+      font-size: clamp(3.1rem, 5.9vw, 5.35rem);
+      font-weight: 900;
+      letter-spacing: -0.052em;
+      line-height: 0.96;
+      color: #ffffff;
+      -webkit-text-stroke: 1.5px color-mix(in srgb, var(--brand) 72%, var(--ink) 28%);
+      transform: translateZ(50px) rotate(-1.2deg);
+      text-shadow:
+        1px 1px 0 color-mix(in srgb, var(--brand) 58%, #fff 42%),
+        2px 2px 0 color-mix(in srgb, var(--brand) 78%, #fff 22%),
+        3px 3px 0 var(--brand),
+        4px 4px 0 color-mix(in srgb, var(--brand) 82%, #000 18%),
+        5px 5px 0 color-mix(in srgb, var(--brand) 72%, #000 28%),
+        6px 6px 0 color-mix(in srgb, var(--brand) 62%, #000 38%),
+        7px 7px 0 color-mix(in srgb, var(--brand) 52%, #000 48%),
+        11px 16px 26px color-mix(in srgb, var(--brand) 32%, rgba(15, 23, 42, 0.22));
+    }
+    [data-theme="dark"] .w-done {
+      color: var(--ink);
+      -webkit-text-stroke: 0;
+      text-shadow:
+        0 1px 0 color-mix(in srgb, var(--brand) 82%, #fff 18%),
+        0 2px 0 color-mix(in srgb, var(--brand) 74%, #000 26%),
+        0 3px 0 color-mix(in srgb, var(--brand) 66%, #000 34%),
+        0 4px 0 color-mix(in srgb, var(--brand) 58%, #000 42%),
+        0 5px 0 color-mix(in srgb, var(--brand) 50%, #000 50%),
+        0 6px 0 color-mix(in srgb, var(--brand) 42%, #000 58%),
+        0 7px 0 color-mix(in srgb, var(--brand) 34%, #000 66%),
+        0 16px 30px color-mix(in srgb, var(--brand) 32%, rgba(0, 0, 0, 0.28));
+    }
+    .w-done::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      bottom: -9px;
+      width: 96%;
+      height: 7px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--brand), var(--accent));
+      background-size: 200% 100%;
+      animation: barShimmer 4.5s ease-in-out infinite;
+      box-shadow: 0 3px 0 color-mix(in srgb, var(--brand) 55%, #000 45%), 0 10px 18px rgba(0,0,0,0.22);
+    }
+    @keyframes barShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .h3d-spark {
+      color: var(--brand);
+      align-self: flex-start;
+      margin-top: 4px;
+      margin-left: -4px;
+      filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--brand) 45%, transparent));
+      animation: sparkPulse 3.6s ease-in-out infinite;
+    }
+    @keyframes sparkPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+      50% { transform: scale(1.18) rotate(16deg); opacity: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .line-watch { margin-left: 16px; }
+      .line-done { margin-left: 2px; }
+      .w-watch-line { display: none; }
+      .h3d-num { display: none; }
+    }
+    .hero-desc {
+      font-size: 15px; line-height: 1.75; color: var(--muted);
+      max-width: 500px; margin-bottom: 28px; font-weight: 500;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .hero-checks { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .hero-checks span { display: inline-flex; align-items: center; gap: 6px; opacity: 0.85; }
+    .hero-checks svg { color: var(--brand); }
+
+    /* siPatuh Floating 3D Oversight Document Scene */
+    .scene-wrap {
+      position: relative; height: 420px; max-width: 460px; width: 100%; margin: 0 auto;
+      perspective: 1100px;
+    }
+    .scene-world {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      animation: floatScene 7s ease-in-out infinite;
+    }
+    @keyframes floatScene {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .doc-back, .doc-mid, .doc-front {
+      position: absolute; left: 10%; top: 34px; width: 74%; height: 326px;
+      border-radius: 18px;
+    }
+    .doc-back {
+      background: linear-gradient(140deg, #2a3949, #111c28);
+      border: 1px solid rgba(218, 189, 130, 0.36);
+      transform: translateZ(-26px) rotateY(-18deg) rotateX(8deg) rotateZ(-8deg) translate(28px, -18px);
+      box-shadow: 10px 16px 24px rgba(0,0,0,0.16);
+    }
+    .doc-mid {
+      background: linear-gradient(140deg, #3c4d5e, #1a2736);
+      border: 1px solid rgba(218, 189, 130, 0.4);
+      transform: translateZ(-12px) rotateY(-18deg) rotateX(8deg) rotateZ(-4deg) translate(14px, -9px);
+    }
+    .doc-front {
+      padding: 24px; color: var(--doc-ink);
+      background: var(--doc-bg);
+      border: 1px solid #fff8e8;
+      box-shadow: 2px 2px #d9c69f, 5px 7px 0 #8a7b63, 20px 28px 44px rgba(0,0,0,0.22);
+      transform: translateZ(14px) rotateY(-18deg) rotateX(8deg) rotateZ(-6deg);
+    }
+    .doc-top { display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; letter-spacing: 0.1em; }
+    .doc-top strong { font-size: 14px; letter-spacing: -0.03em; }
+    .doc-kicker { display: block; margin-top: 24px; font-size: 8px; font-weight: 700; letter-spacing: 0.14em; color: #74664c; }
+    .doc-front h3 { margin-top: 8px; font-size: 24px; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; }
+    .doc-rule { height: 1px; background: var(--doc-line); margin: 16px 0 8px; }
+    .doc-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; font-size: 10.5px; font-weight: 600;
+      border-bottom: 1px solid rgba(25, 35, 46, 0.08);
+    }
+    .doc-row svg { color: #1f6f4a; }
+    .doc-track { display: flex; gap: 4px; margin: 16px 0 12px; }
+    .doc-track i { height: 4px; flex: 1; border-radius: 99px; background: var(--doc-track); }
+    .doc-track i.dim { opacity: 0.25; }
+    .doc-foot { display: flex; justify-content: space-between; font-size: 7px; font-weight: 700; letter-spacing: 0.09em; color: #74664c; }
+
+    .doc-shield {
+      position: absolute; bottom: 48px; right: 2%;
+      width: 112px; height: 132px; display: grid; place-items: center;
+      border-radius: 42% 42% 48% 48%;
+      background: var(--shield-bg);
+      border: 2px solid var(--shield-border);
+      box-shadow: 5px 7px 0 var(--shield-edge), 14px 20px 28px rgba(0,0,0,0.3);
+      transform: translateZ(56px) rotateY(-14deg) rotateZ(7deg);
+      color: var(--shield-ink);
+    }
+    .scene-chip {
+      position: absolute; z-index: 5;
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--line);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.12);
+      font-size: 11px; font-weight: 600; color: var(--ink);
+    }
+    .chip-top { top: 20px; right: 0; }
+    .chip-top i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+    .chip-bot { bottom: 26px; left: 0; }
+    .chip-bot svg { color: var(--brand); }
+
+    /* ---------------- Sections ---------------- */
+    .section { padding: 54px 0; }
+    .section-surface { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); margin-bottom: 6px; }
+    .sec-title { font-size: clamp(1.6rem, 2.6vw, 2.15rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; }
+    .sec-sub { font-size: 13.5px; color: var(--muted); max-width: 420px; }
+
+    /* ---------------- 1x3 Pimpinan (White Studio Bg + siPatuh rounded-22 card) ---------------- */
+    .leaders-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .leader-card {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--canvas);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .leader-card:hover { transform: translateY(-2px); border-color: var(--brand); box-shadow: var(--card-hover-shadow); }
+    .leader-card.active { border-color: var(--brand); background: var(--surface); box-shadow: var(--card-hover-shadow); }
+    .leader-photo {
+      width: 82px; height: 98px; flex-shrink: 0;
+      border-radius: 42px 42px 12px 12px; /* Signature siPatuh arch portrait frame! */
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid color-mix(in srgb, var(--brand) 38%, transparent);
+    }
+    .leader-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; background: #fff; }
+    .leader-role { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); margin-bottom: 4px; }
+    .leader-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--ink); }
+    .leader-period { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .quote-strip {
+      margin-top: 16px; padding: 18px 22px;
+      border: 1px solid var(--line); border-radius: 20px;
+      background: var(--canvas);
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .quote-txt { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.5; color: var(--ink); transition: opacity 0.2s ease; }
+    .quote-by { font-size: 11.5px; font-weight: 700; color: var(--brand); margin-top: 4px; }
+    .q-dots { display: flex; gap: 6px; flex-shrink: 0; }
+    .q-dot { width: 22px; height: 6px; border-radius: 99px; border: none; background: var(--line); transition: all 0.2s ease; }
+    .q-dot.active { width: 34px; background: var(--brand); }
+
+    /* ---------------- Signature siPatuh Edukasi Cards (Ecosystem 3 Pilar) ---------------- */
+    .filter-pills { display: inline-flex; gap: 6px; }
+    .f-pill {
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      transition: all 0.18s ease;
+    }
+    .f-pill.active { background: var(--brand-soft); color: var(--brand); border-color: color-mix(in srgb, var(--brand) 45%, transparent); }
+
+    .siPatuh-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .edukasi-card {
+      display: flex; gap: 18px; align-items: flex-start;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--surface);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+    .edukasi-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--brand);
+      box-shadow: var(--card-hover-shadow);
+    }
+    .edukasi-card-icon {
+      flex: none; display: grid; place-items: center;
+      width: 64px; height: 64px; border-radius: 18px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
+    }
+    .edukasi-card-body { min-width: 0; flex: 1; }
+    .edukasi-card-tag {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--brand);
+    }
+    .edukasi-card h3 {
+      margin: 4px 0 6px;
+      font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
+    }
+    .edukasi-card p {
+      margin: 0; font-size: 0.85rem; line-height: 1.62; color: var(--muted);
+    }
+    .edukasi-card-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--brand);
+    }
+
+    /* ---------------- siPatuh Process Strip (4 Layanan Pendukung) ---------------- */
+    .process-strip {
+      margin-top: 20px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--strip-border);
+      background: var(--strip-bg);
+    }
+    .process-item {
+      position: relative;
+      padding: 20px 22px;
+      border-right: 1px solid var(--strip-border);
+      color: var(--strip-ink);
+      transition: background 0.18s ease;
+    }
+    .process-item:last-child { border-right: none; }
+    .process-item:hover { background: var(--brand-soft); }
+    .process-num { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: var(--brand); }
+    .process-arrow {
+      position: absolute; top: 18px; right: 18px;
+      color: var(--muted); transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .process-item:hover .process-arrow { transform: translateX(4px); color: var(--brand); }
+    .process-item h4 { margin-top: 18px; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+    .process-item p { margin-top: 4px; font-size: 12.5px; color: var(--strip-muted); }
+
+    /* ---------------- Footer ---------------- */
+    footer {
+      background: var(--footer-bg);
+      color: rgba(255, 255, 255, 0.72);
+      padding: 26px 0;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 12px; }
+    .f-left { display: flex; align-items: center; gap: 11px; color: #fff; }
+    .f-left img { height: 28px; width: auto; }
+    .f-right { display: flex; align-items: center; gap: 14px; }
+    .f-right img { height: 22px; width: auto; }
+
+    /* ---------------- Modals ---------------- */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; display: none;
+      align-items: center; justify-content: center; padding: 18px;
+      background: rgba(8, 14, 23, 0.65); backdrop-filter: blur(8px);
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 390px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 24px; padding: 26px;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.45);
+    }
+    .m-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+    .m-head h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+    .m-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .m-close { background: none; border: none; color: var(--muted); font-size: 24px; line-height: 1; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
+    .field input {
+      width: 100%; min-height: 44px; padding: 0 13px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--canvas); color: var(--ink);
+      font-size: 13.5px; outline: none;
+    }
+    .field input:focus { border-color: var(--brand); }
+    .qr-res {
+      display: none; margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+      font-size: 12px; background: #1f6f4a22; color: #2f9e6a; font-weight: 600;
+    }
+    .qr-res.show { display: block; }
+
+    /* ---------------- Responsive ---------------- */
+    @media (max-width: 1020px) {
+      .hero-grid { grid-template-columns: 1fr; padding: 44px 0; }
+      .leaders-grid, .siPatuh-cards { grid-template-columns: 1fr; }
+      .process-strip { grid-template-columns: repeat(2, 1fr); }
+      .process-item:nth-child(2) { border-right: none; }
+      .process-item:nth-child(1), .process-item:nth-child(2) { border-bottom: 1px solid var(--strip-border); }
+      .nav { display: none; }
+    }
+    @media (max-width: 580px) {
+      .process-strip { grid-template-columns: 1fr; }
+      .process-item { border-right: none; border-bottom: 1px solid var(--strip-border); }
+      .process-item:last-child { border-bottom: none; }
+      .quote-strip { flex-direction: column; align-items: flex-start; }
+      .edukasi-card { flex-direction: column; }
+      .brand-sub { display: none; }
+      .container { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#beranda" class="brand">
+        <div class="logo-tile">
+          <img src="./assets/konawe-selatan.png" alt="Lambang Konawe Selatan" />
+          <span></span>
+          <img src="./assets/inspektorat.png" alt="Logo Inspektorat" />
+        </div>
+        <div>
+          <div class="brand-title">e-<b>Aurel</b></div>
+          <div class="brand-sub">Inspektorat Daerah Kab. Konawe Selatan</div>
+        </div>
+      </a>
+
+      <nav class="nav">
+        <a href="#beranda">Beranda</a>
+        <a href="#pimpinan">Pimpinan</a>
+        <a href="#aplikasi">Ekosistem</a>
+        <a href="#layanan">Layanan</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="settings-wrap">
+          <button class="theme-toggle" id="settingsBtn" aria-label="Pengaturan tema" title="Pengaturan tema & warna">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <div class="settings-popover" id="settingsPopover">
+            <div class="sp-label">Mode Tampilan</div>
+            <div class="sp-mode-row">
+              <button class="sp-mode-btn active" data-mode="light" onclick="setTheme('light')">Terang</button>
+              <button class="sp-mode-btn" data-mode="dark" onclick="setTheme('dark')">Gelap</button>
+            </div>
+            <div class="sp-label">Nuansa Warna</div>
+            <div class="sp-palette-grid">
+              <button class="sp-color" data-pal="blue" onclick="setPalette('blue')"><i class="sp-dot" style="background:#0ea5e9;"></i>Biru</button>
+              <button class="sp-color" data-pal="gold" onclick="setPalette('gold')"><i class="sp-dot" style="background:#d4af6a;"></i>Gold</button>
+              <button class="sp-color" data-pal="silver" onclick="setPalette('silver')"><i class="sp-dot" style="background:#94a3b8;"></i>Silver</button>
+              <button class="sp-color" data-pal="amber" onclick="setPalette('amber')"><i class="sp-dot" style="background:#f59e0b;"></i>Amber</button>
+              <button class="sp-color" data-pal="green" onclick="setPalette('green')"><i class="sp-dot" style="background:#10b981;"></i>Hijau</button>
+              <button class="sp-color active" data-pal="maroon" onclick="setPalette('maroon')"><i class="sp-dot" style="background:#7f1d2d;"></i>Maroon</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn-secondary" onclick="openModal('modalQr')">Cek QR</button>
+        <button class="btn-primary" onclick="openModal('modalLogin')">Masuk SSO</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero: Three.js + siPatuh Floating 3D Oversight Document -->
+  <section class="hero" id="beranda">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-pill"><i></i>e-Aurel / Pengawasan Terintegrasi</div>
+        <div class="hero-title-3d-wrap">
+          <h1 id="heroTitle3d">
+            <span class="h3d-line line-plan">
+              <span class="h3d-num">01</span>
+              <span class="w-plan">Rencanakan.</span>
+            </span>
+            <span class="h3d-line line-watch">
+              <span class="w-watch-line" aria-hidden="true"></span>
+              <span class="w-watch">Awasi.</span>
+              <span class="h3d-num">02</span>
+            </span>
+            <span class="h3d-line line-done">
+              <span class="w-done">Tuntaskan.</span>
+              <svg class="h3d-spark" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.9L21 11l-6.9 2.1L12 20l-2.1-6.9L3 11l6.9-2.1L12 2z"/></svg>
+            </span>
+          </h1>
+        </div>
+        <p class="hero-desc">
+          Portal satu pintu Inspektorat Daerah Kabupaten Konawe Selatan yang menyatukan
+          <strong>e-Audit &amp; Pencegahan</strong>, pemantauan LHP pada <strong>SIPATUH</strong>,
+          dan layanan bebas temuan <strong>Besti-Konsel</strong> dengan satu login EGOV.
+        </p>
+        <div class="hero-cta">
+          <a href="#aplikasi" class="btn-primary">Jelajahi Aplikasi →</a>
+          <button class="btn-secondary" onclick="openModal('modalQr')">Verifikasi Surat QR</button>
+        </div>
+        <div class="hero-checks">
+          <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Data terpusat</span>
+          <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>SSO EGOV &amp; SIMPEG</span>
+          <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>TTE BSrE</span>
+        </div>
+      </div>
+
+      <!-- siPatuh-inspired 3D Document Stack -->
+      <div class="scene-wrap" aria-hidden="true">
+        <div class="scene-world">
+          <div class="doc-back"></div>
+          <div class="doc-mid"></div>
+          <div class="doc-front">
+            <div class="doc-top"><strong>e-Aurel</strong><span>2026 / APIP</span></div>
+            <span class="doc-kicker">PENGAWASAN TERINTEGRASI</span>
+            <h3>Satu sumber.<br />Satu kepastian.</h3>
+            <div class="doc-rule"></div>
+            <div class="doc-row"><span>24 Kegiatan PKPT</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="doc-row"><span>TLHP SIPATUH · 92%</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="doc-row"><span>Audit Awal Gemini AI</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="doc-track"><i></i><i></i><i></i><i></i><i class="dim"></i></div>
+            <div class="doc-foot"><span>TERCATAT. TERLACAK.</span><span>TERVERIFIKASI.</span></div>
+          </div>
+          <div class="doc-shield">
+            <svg width="72" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+        </div>
+        <div class="scene-chip chip-top"><i></i> 5 Irban · 36 OPD</div>
+        <div class="scene-chip chip-bot"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Terhubung ke SIPATUH</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1x3 Pimpinan (White Studio Cutouts + siPatuh Arch Portrait Frame) -->
+  <section class="section section-surface" id="pimpinan">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow">Pimpinan Daerah &amp; APIP</div>
+          <h2 class="sec-title">Kepemimpinan &amp; Komitmen</h2>
+        </div>
+        <p class="sec-sub">Klik kartu untuk mengganti pesan komitmen pimpinan Kabupaten Konawe Selatan.</p>
+      </div>
+
+      <div class="leaders-grid reveal">
+        <article class="leader-card active" onclick="selectLeader(0)">
+          <div class="leader-photo"><img src="./assets/bupati_white.png" alt="Irham Kalenggo, S.Sos., M.Si." /></div>
+          <div>
+            <div class="leader-role">Bupati</div>
+            <div class="leader-name">Irham Kalenggo, S.Sos., M.Si.</div>
+            <div class="leader-period">Konawe Selatan · 2025–2030</div>
+          </div>
+        </article>
+
+        <article class="leader-card" onclick="selectLeader(1)">
+          <div class="leader-photo"><img src="./assets/wakil_bupati_white.png" alt="H. Wahyu Ade Pratama Imran, S.H." /></div>
+          <div>
+            <div class="leader-role">Wakil Bupati</div>
+            <div class="leader-name">H. Wahyu Ade Pratama Imran, S.H.</div>
+            <div class="leader-period">Konawe Selatan · 2025–2030</div>
+          </div>
+        </article>
+
+        <article class="leader-card" onclick="selectLeader(2)">
+          <div class="leader-photo"><img src="./assets/inspektur.jpg" alt="Inspektur Daerah Kabupaten Konawe Selatan" /></div>
+          <div>
+            <div class="leader-role">Inspektur Daerah</div>
+            <div class="leader-name">Inspektur Daerah Kab. Konawe Selatan</div>
+            <div class="leader-period">Pimpinan APIP · Inspektorat</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="quote-strip reveal">
+        <div>
+          <div class="quote-txt" id="quoteText">“Mewujudkan pemerintahan Kabupaten Konawe Selatan yang bersih, transparan, dan berintegritas melalui transformasi pengawasan digital.”</div>
+          <div class="quote-by" id="quoteAuthor">Irham Kalenggo, S.Sos., M.Si. — Bupati Konawe Selatan</div>
+        </div>
+        <div class="q-dots">
+          <button class="q-dot active" onclick="selectLeader(0)" aria-label="Bupati"></button>
+          <button class="q-dot" onclick="selectLeader(1)" aria-label="Wakil Bupati"></button>
+          <button class="q-dot" onclick="selectLeader(2)" aria-label="Inspektur"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ekosistem Aplikasi using EXACT siPatuh edukasi-card design -->
+  <section class="section" id="aplikasi">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div>
+          <div class="eyebrow">Ekosistem Aplikasi</div>
+          <h2 class="sec-title">Tiga Pilar, Satu Sumber Data</h2>
+        </div>
+        <div class="filter-pills">
+          <button class="f-pill active" data-filter="all" onclick="filterApps('all')">Semua</button>
+          <button class="f-pill" data-filter="internal" onclick="filterApps('internal')">Internal APIP</button>
+          <button class="f-pill" data-filter="publik" onclick="filterApps('publik')">Publik &amp; OPD</button>
+        </div>
+      </div>
+
+      <div class="siPatuh-cards" id="appsGrid">
+        <!-- e-Aurel -->
+        <article class="edukasi-card reveal" data-category="internal" onclick="openModal('modalLogin')">
+          <div class="edukasi-card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div class="edukasi-card-body">
+            <div class="edukasi-card-tag">Internal APIP · e-Audit</div>
+            <h3>e-Aurel</h3>
+            <p>PKPT berbasis risiko, Agenda &amp; Surat Tugas, Pengawasan Bulanan SPJ, Audit Awal Gemini AI, SIMPEL DESA, dan pencegahan.</p>
+            <span class="edukasi-card-link">Buka e-Aurel →</span>
+          </div>
+        </article>
+
+        <!-- SIPATUH -->
+        <article class="edukasi-card reveal" data-category="internal" onclick="openModal('modalLogin')">
+          <div class="edukasi-card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="edukasi-card-body">
+            <div class="edukasi-card-tag">Internal &amp; Pimpinan · TLHP</div>
+            <h3>SIPATUH</h3>
+            <p>Sumber data utama LHP, Temuan, Rekomendasi, linimasa tindak lanjut, verifikasi manual 5 Irban, SP1–SP3, dan TTE BSrE.</p>
+            <span class="edukasi-card-link">Buka SIPATUH →</span>
+          </div>
+        </article>
+
+        <!-- Besti-Konsel -->
+        <article class="edukasi-card reveal" data-category="publik" onclick="openModal('modalQr')">
+          <div class="edukasi-card-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+          </div>
+          <div class="edukasi-card-body">
+            <div class="edukasi-card-tag">ASN &amp; Non-ASN · SKBT</div>
+            <h3>Besti-Konsel</h3>
+            <p>Layanan Surat Keterangan Bebas Temuan elektronik yang menarik status temuan Inspektorat dari SIPATUH + cek QR.</p>
+            <span class="edukasi-card-link">Ajukan / Cek SKBT →</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Connected Process Strip (siPatuh style) -->
+      <div class="process-strip reveal" id="layanan">
+        <a href="#layanan" class="process-item">
+          <span class="process-num">01</span>
+          <svg class="process-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <h4>JDIH Pengawasan</h4>
+          <p>Perbup, Permendagri &amp; SAIPI</p>
+        </a>
+        <a href="#layanan" class="process-item">
+          <span class="process-num">02</span>
+          <svg class="process-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <h4>Gratifikasi (UPG)</h4>
+          <p>Unit Pengendalian Gratifikasi</p>
+        </a>
+        <a href="#layanan" class="process-item">
+          <span class="process-num">03</span>
+          <svg class="process-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <h4>Konsultasi OPD</h4>
+          <p>Tanya jawab tata kelola</p>
+        </a>
+        <a href="#layanan" class="process-item">
+          <span class="process-num">04</span>
+          <svg class="process-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <h4>Laporan Berkala</h4>
+          <p>Ringkasan eksekutif Bupati</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="f-left">
+        <img src="./assets/konawe-selatan.png" alt="Pemkab Konawe Selatan" />
+        <div>
+          <strong style="display:block; font-size:13px;">Inspektorat Daerah Kabupaten Konawe Selatan</strong>
+          <span style="font-size:11px; color:rgba(255,255,255,0.56);">Kompleks Perkantoran Pemda Konawe Selatan · Andoolo</span>
+        </div>
+      </div>
+      <div class="f-right">
+        <img src="./assets/konsel-setara.png" alt="Konsel Setara" />
+        <span>© 2026 <strong style="color:#fff;">e-Aurel</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Login -->
+  <div class="modal-bg" id="modalLogin">
+    <div class="modal-box">
+      <div class="m-head">
+        <div>
+          <h3>Masuk Portal e-Aurel</h3>
+          <p>Autentikasi tunggal ASN (EGOV / standar SIPATUH)</p>
+        </div>
+        <button class="m-close" onclick="closeModal('modalLogin')">&times;</button>
+      </div>
+      <div class="field">
+        <label for="inpUser">Username / NIP EGOV</label>
+        <input id="inpUser" type="text" placeholder="1989xxxxxxxxxxxxxx" />
+      </div>
+      <div class="field">
+        <label for="inpPass">Kata Sandi</label>
+        <input id="inpPass" type="password" placeholder="••••••••" />
+      </div>
+      <button class="btn-primary" style="width:100%; min-height:44px;" onclick="closeModal('modalLogin')">Masuk dengan EGOV (Demo)</button>
+    </div>
+  </div>
+
+  <!-- Modal QR -->
+  <div class="modal-bg" id="modalQr">
+    <div class="modal-box">
+      <div class="m-head">
+        <div>
+          <h3>Verifikasi Surat Elektronik</h3>
+          <p>Cek keaslian SKBT atau Surat Peringatan TTE BSrE</p>
+        </div>
+        <button class="m-close" onclick="closeModal('modalQr')">&times;</button>
+      </div>
+      <div class="field">
+        <label for="inpQr">Kode / Nomor Surat</label>
+        <input id="inpQr" type="text" placeholder="Contoh: SKBT-2026-0042" />
+      </div>
+      <button class="btn-primary" style="width:100%; min-height:44px;" onclick="document.getElementById('qrRes').classList.add('show')">Periksa Keaslian (Demo)</button>
+      <div class="qr-res" id="qrRes">Simulasi: Dokumen terverifikasi aktif dan ditandatangani secara elektronik oleh Inspektorat Daerah Kabupaten Konawe Selatan.</div>
+    </div>
+  </div>
+
+  <script>
+    const quotes = [
+      {
+        text: "“Mewujudkan pemerintahan Kabupaten Konawe Selatan yang bersih, transparan, dan berintegritas melalui transformasi pengawasan digital.”",
+        author: "Irham Kalenggo, S.Sos., M.Si. — Bupati Konawe Selatan"
+      },
+      {
+        text: "“Sinergi antara perencanaan, pengawasan preventif, dan pelayanan publik yang cepat menjadi kunci kepercayaan masyarakat kepada pemerintah daerah.”",
+        author: "H. Wahyu Ade Pratama Imran, S.H. — Wakil Bupati Konawe Selatan"
+      },
+      {
+        text: "“Pengawasan yang responsif dan satu sumber data untuk tata kelola pemerintahan yang semakin baik.”",
+        author: "Inspektur Daerah — Inspektorat Daerah Kabupaten Konawe Selatan"
+      }
+    ];
+    let cur = 0;
+    function selectLeader(i) {
+      cur = i;
+      document.querySelectorAll(".leader-card").forEach((el, idx) => el.classList.toggle("active", idx === i));
+      document.querySelectorAll(".q-dot").forEach((el, idx) => el.classList.toggle("active", idx === i));
+      const qt = document.getElementById("quoteText");
+      const qa = document.getElementById("quoteAuthor");
+      qt.style.opacity = 0;
+      setTimeout(() => { qt.textContent = quotes[i].text; qa.textContent = quotes[i].author; qt.style.opacity = 1; }, 160);
+    }
+    setInterval(() => selectLeader((cur + 1) % quotes.length), 5500);
+
+    function filterApps(cat) {
+      document.querySelectorAll(".f-pill").forEach((b) => b.classList.toggle("active", b.dataset.filter === cat));
+      document.querySelectorAll("#appsGrid .edukasi-card").forEach((c) => {
+        c.style.display = (cat === "all" || c.dataset.category === cat) ? "flex" : "none";
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      if (id === "modalQr") document.getElementById("qrRes").classList.remove("show");
+    }
+    document.querySelectorAll(".modal-bg").forEach((bg) => {
+      bg.addEventListener("click", (e) => { if (e.target === bg) closeModal(bg.id); });
+    });
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
+
+    // Interactive 3D tilt for hero headline
+    const h3d = document.getElementById("heroTitle3d");
+    const heroEl = document.getElementById("beranda");
+    if (h3d && heroEl) {
+      heroEl.addEventListener("pointermove", (e) => {
+        const rx = ((e.clientY / window.innerHeight) - 0.5) * -10;
+        const ry = ((e.clientX / window.innerWidth) - 0.5) * 12;
+        h3d.style.setProperty("--t3d-x", `${rx.toFixed(2)}deg`);
+        h3d.style.setProperty("--t3d-y", `${ry.toFixed(2)}deg`);
+      }, { passive: true });
+      heroEl.addEventListener("pointerleave", () => {
+        h3d.style.setProperty("--t3d-x", "4deg");
+        h3d.style.setProperty("--t3d-y", "-4deg");
+      });
+    }
+
+    const html = document.documentElement;
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsPop = document.getElementById("settingsPopover");
+
+    function updateSettingsUI() {
+      const t = html.getAttribute("data-theme") || "dark";
+      const p = html.getAttribute("data-palette") || "silver";
+      document.querySelectorAll(".sp-mode-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === t));
+      document.querySelectorAll(".sp-color").forEach((b) => b.classList.toggle("active", b.dataset.pal === p));
+    }
+    function setTheme(t) {
+      html.setAttribute("data-theme", t);
+      try { localStorage.setItem("eaurel_theme", t); } catch {}
+      updateSettingsUI();
+      window.dispatchEvent(new CustomEvent("eaurel-theme", { detail: { theme: t, palette: html.getAttribute("data-palette") } }));
+    }
+    function setPalette(p) {
+      html.setAttribute("data-palette", p);
+      try { localStorage.setItem("eaurel_palette", p); } catch {}
+      updateSettingsUI();
+      window.dispatchEvent(new CustomEvent("eaurel-theme", { detail: { theme: html.getAttribute("data-theme"), palette: p } }));
+    }
+    settingsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      settingsPop.classList.toggle("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (!settingsPop.contains(e.target) && e.target !== settingsBtn) settingsPop.classList.remove("open");
+    });
+    // Restore saved preference (default: dark + silver)
+    try {
+      const st = localStorage.getItem("eaurel_theme");
+      const sp = localStorage.getItem("eaurel_palette");
+      if (st) html.setAttribute("data-theme", st);
+      if (sp) html.setAttribute("data-palette", sp);
+    } catch {}
+    updateSettingsUI();
+  </script>
+
+  <!-- Live Three.js Champagne-Gold Particle & Orbit Background -->
+  <script type="module">
+    import * as THREE from "./vendor/three.module.min.js";
+    const canvas = document.getElementById("hero-canvas");
+    const hero = document.getElementById("beranda");
+    if (canvas && hero) {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, hero.clientWidth / hero.clientHeight, 0.1, 100);
+      camera.position.set(0, 0, 9);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(hero.clientWidth, hero.clientHeight);
+      renderer.setClearColor(0x000000, 0);
+
+      const rMat = new THREE.MeshBasicMaterial({ transparent: true });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.013, 16, 140), rMat);
+      ring.position.set(2.8, 0, -2.2);
+      ring.rotation.x = Math.PI / 2.7;
+      scene.add(ring);
+
+      const count = 190;
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 18;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 8 - 1.5;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const pMat = new THREE.PointsMaterial({ size: 0.05, transparent: true });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
+
+      const threeColors = {
+        blue:   { light: [0x0284c7, 0x0ea5e9], dark: [0x38bdf8, 0x7dd3fc] },
+        gold:   { light: [0x885e22, 0xb58842], dark: [0xe8c48a, 0xe8c48a] },
+        silver: { light: [0x475569, 0x64748b], dark: [0xcbd5e1, 0x94a3b8] },
+        amber:  { light: [0xb45309, 0xd97706], dark: [0xfbbf24, 0xf59e0b] },
+        green:  { light: [0x059669, 0x10b981], dark: [0x34d399, 0x6ee7b7] },
+        maroon: { light: [0x7f1d2d, 0x9b2236], dark: [0xe38896, 0xe38896] }
+      };
+      function sync(theme, palette) {
+        const entry = threeColors[palette] || threeColors.gold;
+        const [ringHex, ptHex] = entry[theme === "dark" ? "dark" : "light"];
+        rMat.color.setHex(ringHex);
+        rMat.opacity = theme === "dark" ? 0.25 : 0.18;
+        pMat.color.setHex(ptHex);
+        pMat.opacity = theme === "dark" ? 0.56 : 0.36;
+      }
+      sync(
+        document.documentElement.getAttribute("data-theme") || "dark",
+        document.documentElement.getAttribute("data-palette") || "silver"
+      );
+      window.addEventListener("eaurel-theme", (e) => sync(e.detail.theme, e.detail.palette));
+
+      let tx = 0, ty = 0;
+      window.addEventListener("pointermove", (e) => {
+        tx = ((e.clientX / window.innerWidth) * 2 - 1) * 0.28;
+        ty = -((e.clientY / window.innerHeight) * 2 - 1) * 0.2;
+      }, { passive: true });
+      window.addEventListener("resize", () => {
+        if (hero.clientWidth > 0 && hero.clientHeight > 0) {
+          camera.aspect = hero.clientWidth / hero.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(hero.clientWidth, hero.clientHeight);
+        }
+      });
+
+      const clock = new THREE.Clock();
+      (function animate() {
+        const t = clock.getElapsedTime();
+        particles.rotation.y = t * 0.025;
+        particles.rotation.x = Math.sin(t * 0.06) * 0.04;
+        ring.rotation.z = t * 0.12;
+        camera.position.x += (tx - camera.position.x) * 0.04;
+        camera.position.y += (ty - camera.position.y) * 0.04;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      })();
+    }
+  </script>
+</body>
+</html>
