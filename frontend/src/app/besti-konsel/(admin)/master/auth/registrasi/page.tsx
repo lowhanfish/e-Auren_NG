@@ -9,7 +9,8 @@ export default function BestiRegistrasiPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Persetujuan Registrasi Non-ASN</h1>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Master &amp; RBAC</p>
+        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Persetujuan Registrasi Non-ASN</h1>
         <p className="mt-1 text-xs text-muted">Akun Non-ASN berstatus <code>PENDING</code> hingga disetujui Administrator Besti-Konsel.</p>
       </div>
       <div className="grid gap-3">

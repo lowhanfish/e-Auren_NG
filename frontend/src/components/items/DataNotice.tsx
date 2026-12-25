@@ -12,7 +12,7 @@ export function MockNotice({ show, text }: { show?: boolean; text?: string }) {
   return (
     <div
       role="status"
-      className="flex items-start gap-2.5 rounded-xl border border-mark/50 bg-mark/12 px-4 py-3 text-xs text-ink"
+      className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-ink"
     >
       <WifiOff size={15} className="mt-0.5 shrink-0 text-amber-500" />
       <p>

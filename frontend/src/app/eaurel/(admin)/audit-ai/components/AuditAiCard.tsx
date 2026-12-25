@@ -38,8 +38,8 @@ export function AuditAiCard({ item, canReview }: { item: AuditAiItem; canReview:
     <article className="ea-card space-y-3.5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-ink">{item.judul_dokumen}</h2>
-          <p className="mt-0.5 text-xs text-muted">Sumber: {item.sumber_analisis}</p>
+          <h2 className="text-sm font-extrabold text-ink">{item.judul_dokumen}</h2>
+          <p className="mt-0.5 text-[11px] text-muted">Sumber: {item.sumber_analisis}</p>
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge label={status.label} tone={status.tone} />
@@ -56,7 +56,7 @@ export function AuditAiCard({ item, canReview }: { item: AuditAiItem; canReview:
         <ul className="space-y-2">
           {item.potensi_ketidaksesuaian.map((p, idx) => (
             <li key={idx} className="rounded-xl border border-line bg-canvas p-3 text-xs">
-              <p className="font-semibold uppercase tracking-wider text-brand">
+              <p className="font-extrabold uppercase tracking-wider text-brand">
                 {p.kategori ?? "Catatan"}
               </p>
               <p className="mt-1 font-semibold leading-relaxed text-ink">{p.uraian}</p>
@@ -80,7 +80,7 @@ export function AuditAiCard({ item, canReview }: { item: AuditAiItem; canReview:
       )}
 
       {item.reviewed_by && (
-        <p className="text-xs text-muted">
+        <p className="text-[11px] text-muted">
           Direviu oleh <strong>{item.reviewed_by}</strong>
           {!canReview && item.catatan_reviewer && `: ${item.catatan_reviewer}`}
         </p>

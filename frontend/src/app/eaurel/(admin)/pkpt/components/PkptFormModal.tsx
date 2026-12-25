@@ -65,7 +65,7 @@ function PkptFormInner({
 
   const inputCls =
     "h-10 w-full rounded-xl border border-line bg-canvas px-3 text-xs text-ink outline-none focus:border-brand";
-  const labelCls = "mb-1 block text-xs font-bold text-muted";
+  const labelCls = "mb-1 block text-[11px] font-bold text-muted";
 
   return (
     <form

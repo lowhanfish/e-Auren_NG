@@ -15,8 +15,9 @@ export default function SuratPeringatanPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Surat peringatan</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Operasional Pengawasan</p>
+          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Surat peringatan</h1>
+          <p className="mt-1 max-w-2xl text-xs text-muted">
             Dihitung sejak LHP diterima OPD: SP1 setelah 30 hari, SP2 setelah 45 hari, SP3 setelah 60
             hari.
           </p>
@@ -35,12 +36,12 @@ export default function SuratPeringatanPage() {
         <div className="ea-card overflow-x-auto p-4">
           <table className="w-full min-w-[640px] text-left text-xs">
             <thead>
-              <tr className="border-b border-line text-xs font-semibold text-muted">
-                <th className="px-3 py-3">Nomor surat</th>
-                <th className="px-3 py-3">OPD</th>
-                <th className="px-3 py-3">LHP</th>
-                <th className="px-3 py-3">Tingkat</th>
-                <th className="px-3 py-3">Tanda tangan elektronik</th>
+              <tr className="border-b border-line text-[10.5px] font-extrabold uppercase tracking-wider text-muted">
+                <th className="px-3 py-3.5">Nomor surat</th>
+                <th className="px-3 py-3.5">OPD</th>
+                <th className="px-3 py-3.5">LHP</th>
+                <th className="px-3 py-3.5">Tingkat</th>
+                <th className="px-3 py-3.5">Tanda tangan elektronik</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -53,18 +54,18 @@ export default function SuratPeringatanPage() {
               )}
               {items?.map((s) => (
                 <tr key={s.id}>
-                  <td className="px-3 py-3 font-medium tabular-nums">
+                  <td className="px-3 py-3.5 font-bold font-mono">
                     {s.nomor_surat}
                     <span className="block font-normal text-muted">
                       {formatTanggalID(s.tanggal_surat)}
                     </span>
                   </td>
-                  <td className="px-3 py-3">{s.nama_opd}</td>
-                  <td className="px-3 py-3 tabular-nums">{s.nomor_lhp}</td>
-                  <td className="px-3 py-3">
+                  <td className="px-3 py-3.5">{s.nama_opd}</td>
+                  <td className="px-3 py-3.5 font-mono">{s.nomor_lhp}</td>
+                  <td className="px-3 py-3.5">
                     <StatusBadge label={s.tingkat} tone={s.tingkat === "SP3" ? "danger" : "warning"} />
                   </td>
-                  <td className="px-3 py-3">
+                  <td className="px-3 py-3.5">
                     {s.ditandatangani_pada
                       ? `Ditandatangani ${formatTanggalID(s.ditandatangani_pada)}`
                       : "Menunggu"}

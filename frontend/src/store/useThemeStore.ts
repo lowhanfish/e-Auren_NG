@@ -15,18 +15,17 @@ const MODE_KEY = "eaurel_theme";
 const PALETTE_KEY = "eaurel_palette";
 
 export const PALETTE_OPTIONS: { id: ThemePalette; label: string; swatch: string }[] = [
-  { id: "inspektorat", label: "Inspektorat", swatch: "#1b5583" },
   { id: "blue", label: "Biru", swatch: "#0ea5e9" },
-  { id: "gold", label: "Emas", swatch: "#d4af6a" },
-  { id: "silver", label: "Perak", swatch: "#94a3b8" },
-  { id: "amber", label: "Kuning", swatch: "#f6e05e" },
+  { id: "gold", label: "Gold", swatch: "#d4af6a" },
+  { id: "silver", label: "Silver", swatch: "#94a3b8" },
+  { id: "amber", label: "Yellow", swatch: "#f6e05e" },
   { id: "green", label: "Hijau", swatch: "#10b981" },
   { id: "maroon", label: "Maroon", swatch: "#7f1d2d" },
 ];
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
-  mode: "light",
-  palette: "inspektorat",
+  mode: "dark",
+  palette: "silver",
   setMode: (mode) => {
     if (typeof document !== "undefined") {
       document.documentElement.setAttribute("data-theme", mode);

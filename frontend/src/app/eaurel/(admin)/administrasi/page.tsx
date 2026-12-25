@@ -16,8 +16,9 @@ export default function AdministrasiPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Pengguna</h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Administrasi</p>
+          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Pengguna</h1>
+          <p className="mt-1 max-w-2xl text-xs text-muted">
             Akun dan kata sandi berasal dari EGOV. Di sini diatur siapa yang boleh memakai e-Aurel,
             perannya, dan wilayah Irban yang bisa dilihat.
           </p>
@@ -36,13 +37,13 @@ export default function AdministrasiPage() {
       <div className="ea-card overflow-x-auto p-4">
         <table className="w-full min-w-[640px] text-left text-xs">
           <thead>
-            <tr className="border-b border-line text-xs font-semibold text-muted">
-              <th className="px-3 py-3">Username</th>
-              <th className="px-3 py-3">NIP</th>
-              <th className="px-3 py-3">Peran</th>
-              <th className="px-3 py-3">Wilayah</th>
-              <th className="px-3 py-3">Status</th>
-              <th className="px-3 py-3 text-right">Aksi</th>
+            <tr className="border-b border-line text-[10.5px] font-extrabold uppercase tracking-wider text-muted">
+              <th className="px-3 py-3.5">Username</th>
+              <th className="px-3 py-3.5">NIP</th>
+              <th className="px-3 py-3.5">Peran</th>
+              <th className="px-3 py-3.5">Wilayah</th>
+              <th className="px-3 py-3.5">Status</th>
+              <th className="px-3 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -51,24 +52,24 @@ export default function AdministrasiPage() {
             )}
             {items.map((u) => (
               <tr key={u.id}>
-                <td className="px-3 py-3 font-medium">
+                <td className="px-3 py-3.5 font-bold">
                   {u.username}
                   {u.nama_display && (
                     <span className="block font-normal text-muted">{u.nama_display}</span>
                   )}
                 </td>
-                <td className="px-3 py-3 tabular-nums">{u.nip ?? "–"}</td>
-                <td className="px-3 py-3">
+                <td className="px-3 py-3.5 font-mono">{u.nip ?? "–"}</td>
+                <td className="px-3 py-3.5">
                   {PERAN_PENGGUNA.find((p) => p.id === u.role)?.nama ?? u.role}
                 </td>
-                <td className="px-3 py-3">{namaIrban(u.irban_id) || "Semua"}</td>
-                <td className="px-3 py-3">
+                <td className="px-3 py-3.5">{namaIrban(u.irban_id) || "Semua"}</td>
+                <td className="px-3 py-3.5">
                   <StatusBadge
                     label={u.is_active ? "Aktif" : "Nonaktif"}
                     tone={u.is_active ? "success" : "danger"}
                   />
                 </td>
-                <td className="px-3 py-3 text-right">
+                <td className="px-3 py-3.5 text-right">
                   <BButton
                     size="sm"
                     variant="secondary"

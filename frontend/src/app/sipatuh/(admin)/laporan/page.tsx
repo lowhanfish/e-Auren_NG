@@ -10,7 +10,8 @@ export default function LaporanSipatuhPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Laporan Pengawasan Daerah</h1>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Operasional Pengawasan</p>
+        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Laporan Pengawasan Daerah</h1>
         <p className="mt-1 text-xs text-muted">Ekspor laporan resmi TLHP untuk Inspektur, Bupati, dan APIP.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">

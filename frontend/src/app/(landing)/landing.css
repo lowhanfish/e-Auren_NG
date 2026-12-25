@@ -1,0 +1,105 @@
+/* e-Aurel Landing Portal Styles — Sculptural 3D Typography & SIPATUH Document Scene */
+
+.ea-hero {
+  position: relative;
+  background: var(--hero-bg);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.ea-hero-title-wrap {
+  perspective: 1100px;
+}
+
+.ea-hero-h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.04em;
+  font-size: clamp(2.9rem, 5.4vw, 4.9rem);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+
+/* Crisp solid-extruded architectural lettering — zero blur, zero neon */
+.ea-hero-word {
+  display: inline-block;
+  color: var(--ink);
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--line) 85%, #000 15%),
+    2px 2px 0 color-mix(in srgb, var(--line) 65%, #000 35%),
+    3px 3px 0 color-mix(in srgb, var(--line) 45%, #000 55%);
+}
+
+[data-theme="dark"] .ea-hero-word {
+  color: #f4f7fb;
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--surface-elevated) 90%, var(--brand) 10%),
+    2px 2px 0 color-mix(in srgb, var(--canvas) 80%, #000 20%),
+    3px 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+.ea-hero-word-accent {
+  position: relative;
+  display: inline-block;
+  color: var(--brand);
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--brand) 62%, #000 38%),
+    2px 2px 0 color-mix(in srgb, var(--brand) 48%, #000 52%),
+    3px 3px 0 color-mix(in srgb, var(--brand) 36%, #000 64%);
+}
+
+[data-theme="light"] .ea-hero-word-accent {
+  color: var(--brand);
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--brand) 32%, #ffffff 68%),
+    2px 2px 0 color-mix(in srgb, var(--brand) 45%, #cbd5e1 55%),
+    3px 3px 0 color-mix(in srgb, var(--brand) 62%, #1e293b 38%);
+}
+
+.ea-hero-word-accent::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: -6px;
+  width: 92%;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+@keyframes eaFloatScene {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.ea-scene-world {
+  animation: eaFloatScene 7s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+.ea-doc-back {
+  background: linear-gradient(140deg, #2a3949, #111c28);
+  border: 1px solid rgba(218, 189, 130, 0.34);
+  transform: translateZ(-26px) rotateY(-18deg) rotateX(8deg) rotateZ(-8deg) translate(28px, -18px);
+}
+.ea-doc-mid {
+  background: linear-gradient(140deg, #3c4d5e, #1a2736);
+  border: 1px solid rgba(218, 189, 130, 0.38);
+  transform: translateZ(-12px) rotateY(-18deg) rotateX(8deg) rotateZ(-4deg) translate(14px, -9px);
+}
+.ea-doc-front {
+  color: var(--doc-ink);
+  background: var(--doc-bg);
+  border: 1px solid #fff8e8;
+  box-shadow: 2px 2px #d9c69f, 5px 7px 0 #8a7b63, 20px 28px 44px rgba(0, 0, 0, 0.22);
+  transform: translateZ(14px) rotateY(-18deg) rotateX(8deg) rotateZ(-6deg);
+}
+.ea-doc-shield {
+  background: var(--shield-bg);
+  border: 2px solid var(--shield-border);
+  box-shadow: 5px 7px 0 var(--shield-edge), 14px 20px 28px rgba(0, 0, 0, 0.3);
+  transform: translateZ(56px) rotateY(-14deg) rotateZ(7deg);
+  color: var(--shield-ink);
+}

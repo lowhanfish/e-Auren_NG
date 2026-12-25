@@ -10,7 +10,8 @@ export default function SimpelDesaPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">SIMPEL DESA</h1>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Pemeriksaan &amp; AI</p>
+        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">SIMPEL DESA</h1>
         <p className="mt-1 text-xs text-muted">Pemetaan risiko dan prioritas pengawasan Dana Desa &amp; ADD di 25 kecamatan.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">

@@ -6,37 +6,39 @@ const PELAKSANA: UserRole[] = ["SUPER_ADMIN", "ADMIN_IRBAN", "AUDITOR"];
 
 export const EAUREL_MENU: NavGroup[] = [
   {
-    title: "Ringkasan",
+    title: "Utama",
     items: [
-      { label: "Dasbor", href: "/eaurel/dashboard" },
-      { label: "Laporan berkala", href: "/eaurel/laporan-berkala" },
+      { label: "Dasbor Eksekutif", href: "/eaurel/dashboard", desc: "Ringkasan & grafik 3D" },
     ],
   },
   {
-    title: "Perencanaan",
+    title: "Rencana & Laporan",
     items: [
-      { label: "PKPT", href: "/eaurel/pkpt", roles: PELAKSANA },
-      { label: "Agenda dan surat tugas", href: "/eaurel/agenda-st", roles: PELAKSANA },
+      { label: "PKPT Berbasis Risiko", href: "/eaurel/pkpt", desc: "Rencana audit setahun", roles: PELAKSANA },
+      { label: "Agenda & Surat Tugas", href: "/eaurel/agenda-st", desc: "Jadwal & penugasan tim", roles: PELAKSANA },
+      { label: "Laporan Berkala", href: "/eaurel/laporan-berkala", desc: "Ringkasan untuk Bupati" },
     ],
   },
   {
-    title: "Pemeriksaan",
+    title: "Pemeriksaan & AI",
     items: [
-      { label: "Pengawasan SPJ", href: "/eaurel/pengawasan-spj", roles: PELAKSANA },
-      { label: "Audit awal", href: "/eaurel/audit-ai", roles: PELAKSANA },
-      { label: "Analisis temuan", href: "/eaurel/analisis-temuan", roles: PELAKSANA },
-      { label: "SIMPEL DESA", href: "/eaurel/simpel-desa", roles: PELAKSANA, contoh: true },
+      { label: "Pengawasan Bulanan (SPJ)", href: "/eaurel/pengawasan-spj", desc: "Periksa SPJ dari OPD", roles: PELAKSANA },
+      { label: "Audit Awal Otomatis", href: "/eaurel/audit-ai", desc: "Analisis dibantu Gemini AI", roles: PELAKSANA },
+      { label: "Analisis Temuan", href: "/eaurel/analisis-temuan", desc: "Read-only dari SIPATUH", roles: PELAKSANA },
+      { label: "SIMPEL DESA", href: "/eaurel/simpel-desa", desc: "Risiko & pengawasan desa", roles: PELAKSANA, contoh: true },
     ],
   },
   {
-    title: "Pencegahan dan rujukan",
+    title: "Pencegahan & Referensi",
     items: [
-      { label: "Pencegahan", href: "/eaurel/pencegahan", roles: PELAKSANA, contoh: true },
-      { label: "JDIH pengawasan", href: "/eaurel/jdih", roles: PELAKSANA },
+      { label: "Pencegahan & Integritas", href: "/eaurel/pencegahan", desc: "MCSP, SPI, UPG, SAKIP, SPIP", roles: PELAKSANA, contoh: true },
+      { label: "JDIH Pengawasan", href: "/eaurel/jdih", desc: "Regulasi pengawasan", roles: PELAKSANA },
     ],
   },
   {
-    title: "Pengaturan",
-    items: [{ label: "Pengguna", href: "/eaurel/administrasi", roles: ["SUPER_ADMIN"] }],
+    title: "Administrasi",
+    items: [
+      { label: "Pengguna & Akses", href: "/eaurel/administrasi", desc: "Peran & wilayah Irban", roles: ["SUPER_ADMIN"] },
+    ],
   },
 ];

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PortalFooter, PortalHeader } from "@/components/portal/PortalHeader";
+import { HalamanPublik } from "@/components/portal/HalamanPublik";
 import { fetchPublic } from "@/lib/api";
 
 interface Peraturan {
@@ -32,10 +32,8 @@ export default function JdihPublikPage() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <PortalHeader />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 py-12">
-        <h1 className="text-2xl font-semibold tracking-tight">Peraturan pengawasan</h1>
+    <HalamanPublik lebar="max-w-4xl">
+        <h1 className="text-2xl font-black tracking-[-0.04em]">Peraturan pengawasan</h1>
         <p className="mt-2 text-muted">Dasar hukum yang dipakai Inspektorat Daerah.</p>
         <input
           type="search"
@@ -56,7 +54,7 @@ export default function JdihPublikPage() {
                   : "Belum ada peraturan yang diunggah."}
           </p>
         )}
-        <ul className="divide-y divide-line">
+        {items.length > 0 && <ul className="ea-card divide-y divide-line px-5">
           {items.map((p) => (
             <li key={p.id} className="py-4">
               <p className="text-sm text-muted">
@@ -80,9 +78,7 @@ export default function JdihPublikPage() {
               {p.ringkasan && <p className="mt-1 text-sm text-muted">{p.ringkasan}</p>}
             </li>
           ))}
-        </ul>
-      </main>
-      <PortalFooter />
-    </div>
+        </ul>}
+    </HalamanPublik>
   );
 }

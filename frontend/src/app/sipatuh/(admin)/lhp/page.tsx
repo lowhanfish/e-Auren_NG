@@ -26,8 +26,9 @@ export default function SipatuhLhpPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Laporan hasil pemeriksaan</h1>
-          <p className="mt-1 text-sm text-muted">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Operasional Pengawasan</p>
+          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Laporan hasil pemeriksaan</h1>
+          <p className="mt-1 text-xs text-muted">
             LHP tahun berjalan. Penambahan dan perubahan dilakukan di aplikasi SIPATUH.
           </p>
         </div>
@@ -58,14 +59,14 @@ export default function SipatuhLhpPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-xs">
               <thead>
-                <tr className="border-b border-line text-xs font-semibold text-muted">
-                  <th className="px-3 py-3">Nomor LHP</th>
-                  <th className="px-3 py-3">OPD</th>
-                  <th className="px-3 py-3">Jenis</th>
-                  <th className="px-3 py-3">Diterima OPD</th>
-                  <th className="px-3 py-3 text-right">Temuan</th>
-                  <th className="px-3 py-3 text-right">Peringatan</th>
-                  <th className="px-3 py-3">Status</th>
+                <tr className="border-b border-line text-[10.5px] font-extrabold uppercase tracking-wider text-muted">
+                  <th className="px-3 py-3.5">Nomor LHP</th>
+                  <th className="px-3 py-3.5">OPD</th>
+                  <th className="px-3 py-3.5">Jenis</th>
+                  <th className="px-3 py-3.5">Diterima OPD</th>
+                  <th className="px-3 py-3.5 text-right">Temuan</th>
+                  <th className="px-3 py-3.5 text-right">Peringatan</th>
+                  <th className="px-3 py-3.5">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -74,23 +75,23 @@ export default function SipatuhLhpPage() {
                 )}
                 {daftar?.items.map((l) => (
                   <tr key={l.id}>
-                    <td className="px-3 py-3 font-medium tabular-nums">
+                    <td className="px-3 py-3.5 font-bold font-mono">
                       {l.nomor_lhp}
                       <span className="block font-normal text-muted">
                         {formatTanggalID(l.tanggal_lhp)}
                       </span>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3.5">
                       {l.nama_opd}
                       <span className="block text-muted">{l.irban_nama}</span>
                     </td>
-                    <td className="px-3 py-3">{l.jenis}</td>
-                    <td className="px-3 py-3 tabular-nums">{formatTanggalID(l.tanggal_diterima)}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">{l.jumlah_temuan}</td>
-                    <td className="px-3 py-3 text-right tabular-nums">
+                    <td className="px-3 py-3.5">{l.jenis}</td>
+                    <td className="px-3 py-3.5 font-mono">{formatTanggalID(l.tanggal_diterima)}</td>
+                    <td className="px-3 py-3.5 text-right font-mono">{l.jumlah_temuan}</td>
+                    <td className="px-3 py-3.5 text-right font-mono">
                       {l.jumlah_surat_peringatan}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-3.5">
                       <StatusBadge
                         label={l.selesai ? "Selesai" : "Terbuka"}
                         tone={l.selesai ? "success" : "warning"}

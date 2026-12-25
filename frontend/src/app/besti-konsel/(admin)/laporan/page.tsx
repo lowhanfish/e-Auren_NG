@@ -4,7 +4,8 @@ export default function BestiLaporanPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Laporan Layanan SKBT</h1>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Layanan SKBT</p>
+        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Laporan Layanan SKBT</h1>
         <p className="mt-1 text-xs text-muted">Statistik penerbitan SKBT, kepatuhan SLA, dan rekap pemohon ASN vs Non-ASN.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">

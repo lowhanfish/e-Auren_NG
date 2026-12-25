@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Sparkles } from "lucide-react";
 import { BButton, StatusBadge } from "@/components/items/UIPrimitives";
 import { ErrorNotice, MockNotice, TableStateRow } from "@/components/items/DataNotice";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -43,9 +43,12 @@ export default function PengawasanSpjPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Pengawasan SPJ</h1>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
+            Pemeriksaan &amp; AI
+          </p>
+          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Pengawasan Bulanan (SPJ)</h1>
           <p className="mt-1 text-xs text-muted">
-            Kelengkapan dan kepatuhan SPJ bulanan OPD binaan.
+            Pemeriksaan kelengkapan dan kepatuhan SPJ bulanan OPD binaan.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -56,9 +59,9 @@ export default function PengawasanSpjPage() {
           )}
           <Link
             href="/eaurel/audit-ai"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-semibold text-accent-ink"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-bold text-accent-ink"
           >
-            Buat audit awal
+            <Sparkles size={14} /> Analisis dengan Gemini AI
           </Link>
         </div>
       </div>
@@ -69,7 +72,7 @@ export default function PengawasanSpjPage() {
       <div className="ea-card overflow-x-auto p-4">
         <table className="w-full min-w-[760px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-line text-xs font-semibold text-muted">
+            <tr className="border-b border-line text-[10.5px] font-extrabold uppercase tracking-wider text-muted">
               <th className="px-3 py-3">OPD</th>
               <th className="px-3 py-3">Periode</th>
               <th className="px-3 py-3 text-right">Pagu</th>
@@ -88,12 +91,12 @@ export default function PengawasanSpjPage() {
               <tr key={r.id} className="hover:bg-brand-soft/40">
                 <td className="px-3 py-3.5">
                   <p className="font-bold text-ink">{r.opd_nama}</p>
-                  <p className="mt-0.5 tabular-nums text-xs text-muted">{r.nomor_spj}</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-muted">{r.nomor_spj}</p>
                 </td>
                 <td className="px-3 py-3.5 text-muted">{formatPeriodeBulan(r.periode_bulan)}</td>
-                <td className="px-3 py-3.5 text-right tabular-nums">{formatRupiah(r.nilai_pagu)}</td>
+                <td className="px-3 py-3.5 text-right font-mono">{formatRupiah(r.nilai_pagu)}</td>
                 <td
-                  className={`px-3 py-3.5 text-right tabular-nums ${
+                  className={`px-3 py-3.5 text-right font-mono ${
                     r.nilai_realisasi > r.nilai_pagu ? "font-bold text-rose-500" : ""
                   }`}
                 >

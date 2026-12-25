@@ -66,7 +66,7 @@ export function CekSkbt() {
             autoCapitalize="characters"
             spellCheck={false}
             required
-            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink sm:text-sm"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-canvas px-3 text-base text-ink sm:text-sm"
           />
           <BButton type="submit" disabled={proses} className="h-11 text-sm">
             {proses ? "Memeriksa…" : "Periksa"}
@@ -75,7 +75,7 @@ export function CekSkbt() {
       </form>
       <div aria-live="polite">
         {hasil?.jenis === "asli" && (
-          <div className="mt-4 border-l-[3px] border-emerald-500 bg-emerald-500/10 px-4 py-3 text-sm text-ink">
+          <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/12 px-4 py-3 text-sm text-ink">
             <p className="font-semibold">Surat ini terdaftar.</p>
             <p className="mt-1">
               Nomor {hasil.surat.nomor_surat}, atas nama {hasil.surat.pemohon.nama} (
@@ -86,12 +86,12 @@ export function CekSkbt() {
           </div>
         )}
         {hasil?.jenis === "tidak_ada" && (
-          <p className="mt-4 border-l-[3px] border-rose-500 bg-rose-500/10 px-4 py-3 text-sm text-ink">
+          <p className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/12 px-4 py-3 text-sm text-ink">
             Kode ini tidak terdaftar. Periksa lagi penulisannya sebelum menyimpulkan surat tidak sah.
           </p>
         )}
         {hasil?.jenis === "gagal" && (
-          <p className="mt-4 border-l-[3px] border-amber-500 bg-amber-500/10 px-4 py-3 text-sm text-ink">
+          <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/12 px-4 py-3 text-sm text-ink">
             {hasil.pesan}
           </p>
         )}

@@ -16,19 +16,24 @@ export default function AuditAiPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Audit awal
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
+          Pemeriksaan &amp; Kecerdasan Buatan
+        </p>
+        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+          Audit Awal Otomatis (Gemini AI)
         </h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">
-          Pemeriksaan awal dokumen dengan aturan baku dan bantuan Gemini, sebelum ditelaah auditor.
+        <p className="mt-1 text-xs text-muted">
+          Pendekatan Hybrid: Rule Check deterministik (Python) + Direct Gemini Structured JSON
+          (Tahap 2: RAG JDIH &amp; pola temuan SIPATUH).
         </p>
       </div>
 
       <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs leading-relaxed text-ink">
         <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-500" />
         <p>
-          <strong>Hasil di sini masih draf.</strong> Temuan dan tindak lanjut baru sah setelah ditelaah
-          dan ditetapkan auditor.
+          <strong>Prinsip Pengawasan:</strong> Seluruh hasil analisis berstatus{" "}
+          <span className="font-bold">DRAFT_AI (Decision Support)</span>. Penetapan temuan dan
+          tindak lanjut final tetap 100% diverifikasi secara manual oleh auditor manusia.
         </p>
       </div>
 

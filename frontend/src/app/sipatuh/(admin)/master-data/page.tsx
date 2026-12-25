@@ -10,7 +10,8 @@ export default function MasterDataPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Master Data SIPATUH</h1>
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Master &amp; Administrasi</p>
+        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Master Data SIPATUH</h1>
         <p className="mt-1 text-xs text-muted">Referensi jenis pemeriksaan, status rekomendasi, dan template surat peringatan.</p>
       </div>
       <div className="grid gap-3">

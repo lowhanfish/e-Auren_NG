@@ -29,8 +29,14 @@ export default function JdihPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">JDIH pengawasan</h1>
-          <p className="mt-1 text-sm text-muted">Peraturan yang menjadi dasar pengawasan. Dapat dibaca publik.</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
+            Referensi &amp; Basis RAG
+          </p>
+          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">JDIH Pengawasan</h1>
+          <p className="mt-1 text-xs text-muted">
+            Kumpulan regulasi pengawasan yang disiapkan sebagai knowledge base RAG untuk Gemini
+            Audit AI (Tahap 2).
+          </p>
         </div>
         {canManage && (
           <BButton onClick={() => setModalOpen(true)}>
@@ -65,7 +71,7 @@ export default function JdihPage() {
             className="ea-card flex flex-wrap items-center justify-between gap-3 p-4"
           >
             <div className="min-w-0 flex-1">
-              <p className="tabular-nums text-xs font-bold text-brand">{r.nomor_peraturan}</p>
+              <p className="font-mono text-xs font-bold text-brand">{r.nomor_peraturan}</p>
               <p className="mt-0.5 text-sm font-bold text-ink">{r.judul}</p>
               {r.ringkasan && <p className="mt-1 text-xs text-muted">{r.ringkasan}</p>}
             </div>

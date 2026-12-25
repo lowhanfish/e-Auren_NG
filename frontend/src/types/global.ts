@@ -1,5 +1,5 @@
 export type ThemeMode = "light" | "dark";
-export type ThemePalette = "inspektorat" | "silver" | "blue" | "gold" | "amber" | "green" | "maroon";
+export type ThemePalette = "silver" | "blue" | "gold" | "amber" | "green" | "maroon";
 
 export type UserRole =
   | "SUPER_ADMIN"
