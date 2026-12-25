@@ -27,6 +27,9 @@ async def pegawai(client: AsyncClient) -> AsyncIterator[None]:
         db.add_all(
             [
                 EgovUser(
+                    id="aaa", username="akun_lain", nama_nip=NIP, password=hash_password("lain")
+                ),
+                EgovUser(
                     id="abc123xyz", username="pegawai", nama_nip=NIP, password=hash_password("uji")
                 ),
                 SimpegJabatan(_id="j1", jabatan="Auditor Muda"),

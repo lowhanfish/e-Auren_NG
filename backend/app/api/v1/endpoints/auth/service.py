@@ -140,12 +140,23 @@ async def authenticate_user(
                         EgovUser.nama_nip == identifier.strip(),
                     )
                 )
-                .limit(1)
+                .limit(5)
             )
-            egov_user = (await egov_session.execute(egov_stmt)).scalar_one_or_none()
-            if egov_user is not None:
-                # EGOV menyimpan hash dari kata sandi tanpa spasi di ujung, sama dengan SIPATUH
-                if not verify_password(password.strip(), egov_user.password or ""):
+            kandidat = (await egov_session.execute(egov_stmt)).scalars().all()
+            if not kandidat:
+                logger.info("Login EGOV: username/NIP tidak ditemukan")
+            else:
+                # Satu NIP bisa punya beberapa akun EGOV; yang dipakai adalah yang sandinya cocok.
+                # EGOV menyimpan hash dari kata sandi tanpa spasi di ujung, sama dengan SIPATUH.
+                egov_user = next(
+                    (u for u in kandidat if verify_password(password.strip(), u.password or "")),
+                    None,
+                )
+                if egov_user is None:
+                    logger.info(
+                        "Login EGOV ditolak: kata sandi tidak cocok untuk %s",
+                        ", ".join(u.username for u in kandidat),
+                    )
                     raise UnauthorizedException(message="Username/NIP atau kata sandi salah.")
 
                 access_stmt = select(UserAccess).where(UserAccess.egov_user_id == str(egov_user.id))
