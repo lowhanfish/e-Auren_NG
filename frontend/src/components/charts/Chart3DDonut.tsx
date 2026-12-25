@@ -137,7 +137,7 @@ export function Chart3DDonut({
               />
               {seg.label}
             </span>
-            <span className="font-mono font-bold text-muted">
+            <span className="shrink-0 whitespace-nowrap font-mono font-bold text-muted">
               {seg.value} <span className="text-[10px]">({Math.round(seg.pct * 100)}%)</span>
             </span>
           </li>
