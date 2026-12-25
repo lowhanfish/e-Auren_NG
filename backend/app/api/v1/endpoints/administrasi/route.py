@@ -104,11 +104,7 @@ async def create_pengguna(
     db: AsyncSession = Depends(get_db_eaurel),
     egov_db: AsyncSession | None = Depends(get_db_egov),
 ) -> ApiResponse[PenggunaResponse]:
-    akun = (
-        await _cari_egov(egov_db, select(EgovUser).where(EgovUser.id == int(payload.egov_user_id)))
-        if payload.egov_user_id.isdecimal()
-        else []
-    )
+    akun = await _cari_egov(egov_db, select(EgovUser).where(EgovUser.id == payload.egov_user_id))
     if not akun:
         raise NotFoundException(message="Akun EGOV tidak ditemukan.")
     item = UserAccess(

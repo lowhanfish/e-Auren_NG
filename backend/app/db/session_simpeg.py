@@ -16,6 +16,8 @@ if settings.simpeg_database_url and settings.simpeg_database_url.startswith(("my
         kwargs["pool_size"] = 5
         kwargs["max_overflow"] = 5
         kwargs["pool_recycle"] = 1800
+        # Database ini milik aplikasi lain: server menolak semua penulisan dari e-Aurel
+        kwargs["connect_args"] = {"init_command": "SET SESSION TRANSACTION READ ONLY"}
     simpeg_engine = create_async_engine(settings.simpeg_database_url, **kwargs)
     SimpegSessionLocal = async_sessionmaker(
         bind=simpeg_engine,

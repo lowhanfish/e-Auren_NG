@@ -1,0 +1,85 @@
+"""Login akun pegawai: EGOV untuk kredensial, SIMPEG untuk profil, e-Aurel untuk peran."""
+
+from collections.abc import AsyncIterator
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+from app.api.deps import get_db_egov, get_db_simpeg
+from app.core.security import hash_password
+from app.db.base import EgovBase, SimpegBase
+from app.models.eaurel.auth import UserAccess
+from app.models.egov.user import EgovUser
+from app.models.simpeg.biodata import SimpegBiodata, SimpegJabatan
+
+LOGIN = "/api/v1/auth/login"
+NIP = "198001012005011001"
+
+
+@pytest.fixture
+async def pegawai(client: AsyncClient) -> AsyncIterator[None]:
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    async with engine.begin() as conn:
+        await conn.run_sync(EgovBase.metadata.create_all)
+        await conn.run_sync(SimpegBase.metadata.create_all)
+    async with async_sessionmaker(bind=engine, expire_on_commit=False)() as db:
+        db.add_all(
+            [
+                EgovUser(
+                    id="abc123xyz", username="pegawai", nama_nip=NIP, password=hash_password("uji")
+                ),
+                SimpegJabatan(_id="j1", jabatan="Auditor Muda"),
+                SimpegBiodata(id="a", nip=NIP, nama="LAMA", KEDUDUKAN_HUKUM_ID=9),
+                SimpegBiodata(
+                    id="b",
+                    nip=NIP,
+                    nama="BUDI",
+                    gelar_belakang="S.E.",
+                    jabatan="j1",
+                    KEDUDUKAN_HUKUM_ID=1,
+                ),
+            ]
+        )
+        await db.commit()
+
+        async def override() -> AsyncIterator[AsyncSession]:
+            yield db
+
+        overrides = client._transport.app.dependency_overrides  # type: ignore[attr-defined]
+        overrides[get_db_egov] = override
+        overrides[get_db_simpeg] = override
+        yield
+    await engine.dispose()
+
+
+async def test_alur_login_pegawai(
+    client: AsyncClient, db_session: AsyncSession, pegawai: None
+) -> None:
+    async def login(identifier: str, password: str):
+        return await client.post(LOGIN, json={"identifier": identifier, "password": password})
+
+    assert (await login("pegawai", "salah")).status_code == 401
+    assert (await login("tidak-ada", "uji")).status_code == 401
+    belum = await login("pegawai", "uji")
+    assert belum.status_code == 403
+    assert "belum terdaftar" in belum.json()["message"]
+
+    admin = await login("inspektur", "x")
+    daftar = await client.post(
+        "/api/v1/administrasi/pengguna",
+        json={"egov_user_id": "abc123xyz", "role": "auditor", "irban_id": "irban-1"},
+        headers={"X-CSRF-Token": admin.json()["data"]["csrf_token"]},
+    )
+    assert daftar.status_code == 201
+
+    for identifier in ("pegawai", NIP):
+        user = (await login(identifier, " uji ")).json()["data"]["user"]
+        assert (user["nama"], user["jabatan"]) == ("BUDI, S.E.", "Auditor Muda")
+        assert (user["role"], user["irban_id"]) == ("auditor", "irban-1")
+
+    akses = await db_session.get(UserAccess, daftar.json()["data"]["id"])
+    assert akses is not None
+    akses.is_active = False
+    await db_session.commit()
+    assert "dinonaktifkan" in (await login("pegawai", "uji")).json()["message"]

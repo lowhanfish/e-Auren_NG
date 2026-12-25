@@ -16,6 +16,8 @@ if settings.egov_database_url and settings.egov_database_url.startswith(("mysql+
         kwargs["pool_size"] = 5
         kwargs["max_overflow"] = 5
         kwargs["pool_recycle"] = 1800
+        # Database ini milik aplikasi lain: server menolak semua penulisan dari e-Aurel
+        kwargs["connect_args"] = {"init_command": "SET SESSION TRANSACTION READ ONLY"}
     egov_engine = create_async_engine(settings.egov_database_url, **kwargs)
     EgovSessionLocal = async_sessionmaker(
         bind=egov_engine,

@@ -94,7 +94,8 @@ async def test_login_salah_ditolak_dan_logout_menghapus_sesi(client: AsyncClient
     salah = await client.post(
         f"{API}/auth/login", json={"identifier": "administrator", "password": "x"}
     )
-    assert salah.status_code == 401
+    # Tanpa EGOV, kata sandi tidak bisa dinilai salah
+    assert salah.status_code == 503
     await _login(client, "irban1")
     me = (await client.get(f"{API}/auth/me")).json()["data"]
     assert me["jabatan"] == "Inspektur Pembantu Wilayah I"

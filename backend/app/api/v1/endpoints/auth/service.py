@@ -1,11 +1,11 @@
 import logging
 
-from sqlalchemy import or_, select
+from sqlalchemy import case, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.endpoints.auth.schema import UserProfileDTO
 from app.core.config import settings
-from app.core.exceptions import ForbiddenException, UnauthorizedException
+from app.core.exceptions import AppException, ForbiddenException, UnauthorizedException
 from app.core.security import verify_password
 from app.models.eaurel.auth import UserAccess
 from app.models.egov.user import EgovUser
@@ -93,6 +93,13 @@ async def _fetch_simpeg_profile(
             .outerjoin(SimpegInstansi, SimpegUnitKerja.instansi == SimpegInstansi.id)
             .outerjoin(SimpegJabatan, SimpegBiodata.jabatan == SimpegJabatan._id)
             .where(SimpegBiodata.nip == nip.strip())
+            # Sebagian NIP tercatat ganda; dahulukan yang aktif dan lengkap, sama dengan SIPATUH
+            .order_by(
+                case((SimpegBiodata.KEDUDUKAN_HUKUM_ID == 1, 0), else_=1),
+                case((SimpegBiodata.unit_kerja.is_(None), 1), else_=0),
+                case((SimpegBiodata.jabatan.is_(None), 1), else_=0),
+                SimpegBiodata.id,
+            )
             .limit(1)
         )
         row = (await simpeg_session.execute(stmt)).first()
@@ -120,6 +127,7 @@ async def authenticate_user(
     simpeg_session: AsyncSession | None,
 ) -> tuple[UserProfileDTO, str]:
     key = identifier.strip().lower()
+    egov_terjangkau = egov_session is not None
 
     # 1. Try real EGOV authentication when configured & reachable
     if egov_session is not None:
@@ -136,14 +144,20 @@ async def authenticate_user(
             )
             egov_user = (await egov_session.execute(egov_stmt)).scalar_one_or_none()
             if egov_user is not None:
-                if not verify_password(password, egov_user.password or ""):
+                # EGOV menyimpan hash dari kata sandi tanpa spasi di ujung, sama dengan SIPATUH
+                if not verify_password(password.strip(), egov_user.password or ""):
                     raise UnauthorizedException(message="Username/NIP atau kata sandi salah.")
 
                 access_stmt = select(UserAccess).where(UserAccess.egov_user_id == str(egov_user.id))
                 access = (await eaurel_session.execute(access_stmt)).scalar_one_or_none()
-                if access is None or not access.is_active:
+                if access is None:
                     raise ForbiddenException(
-                        message="Akun Anda belum terdaftar atau tidak aktif di e-Aurel."
+                        message="Akun EGOV Anda benar, tetapi belum terdaftar di e-Aurel. "
+                        "Hubungi admin Inspektorat."
+                    )
+                if not access.is_active:
+                    raise ForbiddenException(
+                        message="Akun Anda dinonaktifkan di e-Aurel. Hubungi admin Inspektorat."
                     )
 
                 profile = await _fetch_simpeg_profile(simpeg_session, egov_user.nama_nip)
@@ -165,6 +179,7 @@ async def authenticate_user(
         except (UnauthorizedException, ForbiddenException):
             raise
         except Exception as exc:
+            egov_terjangkau = False
             logger.warning("Koneksi EGOV tidak tersedia, cek mode demo: %s", exc)
 
     # 2. Safe development-only demo fallback when EGOV DB is unavailable
@@ -186,4 +201,10 @@ async def authenticate_user(
             "demo",
         )
 
-    raise UnauthorizedException(message="Username/NIP atau kata sandi tidak valid.")
+    if not egov_terjangkau:
+        # Jangan menyalahkan kata sandi bila akunnya memang tidak bisa diperiksa
+        raise AppException(
+            503,
+            "Database akun pegawai (EGOV) belum terhubung, jadi akun belum bisa diperiksa.",
+        )
+    raise UnauthorizedException(message="Username/NIP atau kata sandi salah.")
