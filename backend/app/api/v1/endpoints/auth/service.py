@@ -1,0 +1,177 @@
+import logging
+
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.v1.endpoints.auth.schema import UserProfileDTO
+from app.core.config import settings
+from app.core.exceptions import ForbiddenException, UnauthorizedException
+from app.core.security import verify_password
+from app.models.eaurel.auth import UserAccess
+from app.models.egov.user import EgovUser
+from app.models.simpeg.biodata import SimpegBiodata, SimpegInstansi, SimpegJabatan, SimpegUnitKerja
+
+logger = logging.getLogger(__name__)
+
+# Development-only demo accounts so SSO UI can be tested before EGOV MySQL is connected.
+_DEMO_ACCOUNTS: dict[str, dict] = {
+    "inspektur": {
+        "egov_user_id": "demo-inspektur",
+        "username": "inspektur",
+        "nama": "Dr. H. Inspektur Daerah, M.Si",
+        "nip": "197501012000031001",
+        "role": "superadmin",
+        "irban_id": None,
+        "jabatan": "Inspektur Daerah",
+        "unit_kerja": "Inspektorat Daerah",
+        "instansi": "Pemerintah Kabupaten Konawe Selatan",
+    },
+    "irban1": {
+        "egov_user_id": "demo-irban1",
+        "username": "irban1",
+        "nama": "Irban I Wilayah Pemerintahan",
+        "nip": "198203152006041002",
+        "role": "admin_irban",
+        "irban_id": "irban-1",
+        "jabatan": "Inspektur Pembantu Wilayah I",
+        "unit_kerja": "Irban Wilayah I",
+        "instansi": "Pemerintah Kabupaten Konawe Selatan",
+    },
+    "auditor": {
+        "egov_user_id": "demo-auditor",
+        "username": "auditor",
+        "nama": "Auditor Madya, S.E., M.Ak",
+        "nip": "198807202011011003",
+        "role": "auditor",
+        "irban_id": "irban-2",
+        "jabatan": "Auditor Ahli Madya",
+        "unit_kerja": "Irban Wilayah II",
+        "instansi": "Pemerintah Kabupaten Konawe Selatan",
+    },
+    "bupati": {
+        "egov_user_id": "demo-bupati",
+        "username": "bupati",
+        "nama": "Irham Kalenggo, S.Sos., M.Si",
+        "nip": None,
+        "role": "bupati",
+        "irban_id": None,
+        "jabatan": "Bupati Konawe Selatan",
+        "unit_kerja": "Pimpinan Daerah",
+        "instansi": "Pemerintah Kabupaten Konawe Selatan",
+    },
+}
+
+
+async def _fetch_simpeg_profile(
+    simpeg_session: AsyncSession | None, nip: str | None
+) -> dict[str, str | None]:
+    if simpeg_session is None or not nip:
+        return {}
+    try:
+        stmt = (
+            select(
+                SimpegBiodata.nama,
+                SimpegBiodata.gelar_depan,
+                SimpegBiodata.gelar_belakang,
+                SimpegUnitKerja.unit_kerja,
+                SimpegInstansi.instansi,
+                SimpegJabatan.jabatan,
+            )
+            .outerjoin(SimpegUnitKerja, SimpegBiodata.unit_kerja == SimpegUnitKerja.id)
+            .outerjoin(SimpegInstansi, SimpegUnitKerja.instansi == SimpegInstansi.id)
+            .outerjoin(SimpegJabatan, SimpegBiodata.jabatan == SimpegJabatan._id)
+            .where(SimpegBiodata.nip == nip.strip())
+            .limit(1)
+        )
+        row = (await simpeg_session.execute(stmt)).first()
+        if not row:
+            return {}
+        nama_base = " ".join(part for part in (row.gelar_depan, row.nama) if part).strip()
+        nama_lengkap = f"{nama_base}, {row.gelar_belakang}" if row.gelar_belakang else nama_base
+        return {
+            "nama": nama_lengkap or row.nama,
+            "unit_kerja": row.unit_kerja,
+            "instansi": row.instansi,
+            "jabatan": row.jabatan,
+        }
+    except Exception as exc:
+        logger.warning("Gagal mengambil biodata SIMPEG untuk NIP %s: %s", nip, exc)
+        return {}
+
+
+async def authenticate_user(
+    *,
+    identifier: str,
+    password: str,
+    eaurel_session: AsyncSession,
+    egov_session: AsyncSession | None,
+    simpeg_session: AsyncSession | None,
+) -> tuple[UserProfileDTO, str]:
+    key = identifier.strip().lower()
+
+    # 1. Try real EGOV authentication when configured & reachable
+    if egov_session is not None:
+        try:
+            egov_stmt = (
+                select(EgovUser)
+                .where(
+                    or_(
+                        EgovUser.username == identifier.strip(),
+                        EgovUser.nama_nip == identifier.strip(),
+                    )
+                )
+                .limit(1)
+            )
+            egov_user = (await egov_session.execute(egov_stmt)).scalar_one_or_none()
+            if egov_user is not None:
+                if not verify_password(password, egov_user.password or ""):
+                    raise UnauthorizedException(message="Username/NIP atau kata sandi salah.")
+
+                access_stmt = select(UserAccess).where(UserAccess.egov_user_id == str(egov_user.id))
+                access = (await eaurel_session.execute(access_stmt)).scalar_one_or_none()
+                if access is None or not access.is_active:
+                    raise ForbiddenException(
+                        message="Akun Anda belum terdaftar atau tidak aktif di e-Aurel."
+                    )
+
+                profile = await _fetch_simpeg_profile(simpeg_session, egov_user.nama_nip)
+                return (
+                    UserProfileDTO(
+                        id=access.id,
+                        egov_user_id=str(egov_user.id),
+                        username=egov_user.username,
+                        nama=profile.get("nama") or access.nama_display or egov_user.username,
+                        nip=egov_user.nama_nip,
+                        role=access.role,
+                        irban_id=access.irban_id,
+                        jabatan=profile.get("jabatan"),
+                        unit_kerja=profile.get("unit_kerja") or egov_user.unit_kerja,
+                        instansi=profile.get("instansi"),
+                    ),
+                    "egov",
+                )
+        except (UnauthorizedException, ForbiddenException):
+            raise
+        except Exception as exc:
+            logger.warning("Koneksi EGOV tidak tersedia, cek mode demo: %s", exc)
+
+    # 2. Safe development-only demo fallback when EGOV DB is unavailable
+    if not settings.is_production and settings.allow_demo_auth and key in _DEMO_ACCOUNTS:
+        demo = _DEMO_ACCOUNTS[key]
+        return (
+            UserProfileDTO(
+                id=demo["egov_user_id"],
+                egov_user_id=demo["egov_user_id"],
+                username=demo["username"],
+                nama=demo["nama"],
+                nip=demo["nip"],
+                role=demo["role"],
+                irban_id=demo["irban_id"],
+                jabatan=demo["jabatan"],
+                unit_kerja=demo["unit_kerja"],
+                instansi=demo["instansi"],
+            ),
+            "demo",
+        )
+
+    raise UnauthorizedException(message="Username/NIP atau kata sandi tidak valid.")
