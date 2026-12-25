@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from app.global_schemas.response import BaseDTO
 
-Peran = Literal["superadmin", "admin_irban", "auditor", "bupati"]
+Peran = Literal["superadmin", "admin_modul", "admin_irban", "auditor", "bupati"]
 Irban = Literal["irban-1", "irban-2", "irban-3", "irban-4", "irban-5"]
 
 
@@ -17,7 +17,7 @@ class HakAkses(BaseModel):
         # Tanpa wilayah, daftar tidak disaring sehingga pengguna melihat data semua Irban
         if self.role in {"admin_irban", "auditor"} and self.irban_id is None:
             raise ValueError("Wilayah Irban wajib dipilih untuk peran ini.")
-        if self.role in {"superadmin", "bupati"}:
+        if self.role in {"superadmin", "admin_modul", "bupati"}:
             self.irban_id = None
         return self
 

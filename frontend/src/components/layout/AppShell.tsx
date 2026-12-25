@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { APLIKASI, LABEL_PERAN, type NamaAplikasi } from "@/constants/aplikasi";
+import { APLIKASI, LABEL_PERAN, berandaUntuk, type NamaAplikasi } from "@/constants/aplikasi";
 import { useAuthStore } from "@/store/useAuthStore";
 import { ThemeSettingsButton } from "@/components/items/ThemeSettingsButton";
 import type { UserRole } from "@/types/global";
@@ -277,7 +277,7 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
                 return (
                   <Link
                     key={nama}
-                    href={APLIKASI[nama].beranda}
+                    href={berandaUntuk(nama, role)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                       isCurrent
                         ? "bg-brand-soft text-brand border border-brand/30"
@@ -345,7 +345,7 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
                 akses ini.
               </p>
               <Link
-                href={APLIKASI[aplikasi[0]].beranda}
+                href={berandaUntuk(aplikasi[0], role)}
                 className="mt-4 inline-block text-xs font-bold text-brand hover:underline"
               >
                 Kembali ke beranda

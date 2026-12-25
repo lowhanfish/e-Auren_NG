@@ -289,4 +289,6 @@ Alih-alih langsung membangun RAG yang kompleks di awal atau murni mengandalkan *
 - `SIPATUH → Besti-Konsel` (cek bebas temuan) dan `e-Aurel → SIPATUH` (rujukan PKPT/ST). Kedua aplikasi belum memanggil API yang dimaksud.
 - `perencanaan-kebutuhan`, sub-modul Pencegahan, SIMPEL DESA, dan migrasi Alembic.
 
+**Aturan hak akses:** akun dan kata sandi hanya ada di EGOV. Setiap aplikasi menyimpan sendiri username, ID akun EGOV, dan level aksesnya, dan akses di satu aplikasi tidak berlaku di aplikasi lain. Akun tanpa level akses ditolak. *Administrator utama* mengelola semua pengguna. *Administrator modul* (`admin_modul`) hanya mendaftarkan dan mengatur pengguna biasa di aplikasinya, tidak bisa mengatur sesama administrator, dan tidak melihat data pengawasan.
+
 **Aturan data contoh:** hanya dipakai saat server tidak terjangkau, selalu diberi label, dan tidak pernah menggantikan penolakan dari server. Login yang ditolak tidak membuka mode contoh.

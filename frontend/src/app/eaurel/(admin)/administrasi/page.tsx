@@ -5,11 +5,12 @@ import { ErrorNotice, MockNotice, TableStateRow } from "@/components/items/DataN
 import { BButton, StatusBadge } from "@/components/items/UIPrimitives";
 import { namaIrban } from "@/constants/aplikasi";
 import { PenggunaModal } from "./PenggunaModal";
-import { PERAN_PENGGUNA, useDaftarPengguna, type Pengguna } from "./usePengguna";
+import { PERAN_PENGGUNA, useBolehAtur, useDaftarPengguna, type Pengguna } from "./usePengguna";
 
 export default function AdministrasiPage() {
   const { data: result, isPending, error, refetch } = useDaftarPengguna();
   const [form, setForm] = useState<{ pengguna: Pengguna | null } | null>(null);
+  const bolehAtur = useBolehAtur();
   const items = result?.data ?? [];
 
   return (
@@ -73,7 +74,7 @@ export default function AdministrasiPage() {
                   <BButton
                     size="sm"
                     variant="secondary"
-                    disabled={result?.isMock}
+                    disabled={result?.isMock || !bolehAtur(u.role)}
                     onClick={() => setForm({ pengguna: u })}
                   >
                     Ubah

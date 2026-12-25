@@ -3,6 +3,7 @@ export type ThemePalette = "silver" | "blue" | "gold" | "amber" | "green" | "mar
 
 export type UserRole =
   | "SUPER_ADMIN"
+  | "ADMIN_MODUL"
   | "ADMIN_IRBAN"
   | "AUDITOR"
   | "BUPATI"

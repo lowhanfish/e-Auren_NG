@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ApiError } from "@/lib/api_error";
 import { fetchWithFallback } from "@/lib/api_fallback";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export interface Pengguna {
   id: string;
@@ -29,11 +30,18 @@ export interface HakAksesInput {
 }
 
 export const PERAN_PENGGUNA = [
-  { id: "superadmin", nama: "Inspektur / Super Admin" },
+  { id: "superadmin", nama: "Inspektur / Administrator Utama" },
+  { id: "admin_modul", nama: "Administrator Modul" },
   { id: "admin_irban", nama: "Admin Irban" },
   { id: "auditor", nama: "Auditor" },
   { id: "bupati", nama: "Bupati" },
 ];
+
+/** Administrator modul tidak bisa mengatur sesama administrator; server juga menolaknya. */
+export function useBolehAtur() {
+  const utama = useAuthStore((s) => s.user?.role) === "SUPER_ADMIN";
+  return (peran: string) => utama || (peran !== "superadmin" && peran !== "admin_modul");
+}
 
 const KEY = ["administrasi-pengguna"];
 

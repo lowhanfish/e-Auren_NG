@@ -6,6 +6,7 @@ import { BButton, BModal } from "@/components/items/UIPrimitives";
 import { IRBAN } from "@/constants/aplikasi";
 import {
   PERAN_PENGGUNA,
+  useBolehAtur,
   useCariEgov,
   useSimpanPengguna,
   type AkunEgov,
@@ -31,6 +32,7 @@ export function PenggunaModal({
   const [aktif, setAktif] = useState(pengguna?.is_active ?? true);
   const hasil = useCariEgov(cari);
   const simpan = useSimpanPengguna(onClose);
+  const bolehAtur = useBolehAtur();
   const perluIrban = role === "admin_irban" || role === "auditor";
 
   const submitCari = (e: FormEvent) => {
@@ -100,7 +102,7 @@ export function PenggunaModal({
         <label className="block text-sm">
           Peran
           <select value={role} onChange={(e) => setRole(e.target.value)} className={inputCls}>
-            {PERAN_PENGGUNA.map((p) => (
+            {PERAN_PENGGUNA.filter((p) => bolehAtur(p.id)).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nama}
               </option>

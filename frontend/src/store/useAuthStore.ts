@@ -26,6 +26,7 @@ interface BackendUser {
 
 const PERAN: Record<string, UserRole> = {
   superadmin: "SUPER_ADMIN",
+  admin_modul: "ADMIN_MODUL",
   admin_irban: "ADMIN_IRBAN",
   auditor: "AUDITOR",
   bupati: "BUPATI",

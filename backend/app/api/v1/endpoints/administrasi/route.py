@@ -1,4 +1,9 @@
-"""Pendaftaran akun EGOV ke e-Aurel beserta peran dan wilayah Irban."""
+"""Pendaftaran akun EGOV ke e-Aurel beserta peran dan wilayah Irban.
+
+Administrator utama (`superadmin`) mengelola semua akun. Administrator modul
+(`admin_modul`) hanya mengelola pengguna biasa di e-Aurel: ia tidak bisa mengangkat,
+mengubah, atau menonaktifkan sesama administrator.
+"""
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import or_, select
@@ -13,14 +18,27 @@ from app.api.v1.endpoints.administrasi.schema import (
     PenggunaUpdate,
 )
 from app.core.csrf import verify_csrf
-from app.core.exceptions import AppException, BadRequestException, NotFoundException
+from app.core.exceptions import (
+    AppException,
+    BadRequestException,
+    ForbiddenException,
+    NotFoundException,
+)
 from app.db.transaction import commit_or_raise_unique_conflict
 from app.global_schemas.response import ApiListResponse, ApiResponse, PaginationMeta
 from app.models.eaurel.auth import UserAccess
 from app.models.egov.user import EgovUser
 
 router = APIRouter(prefix="/administrasi", tags=["Administrasi Pengguna"])
-_superadmin = require_roles("superadmin")
+_pengelola = require_roles("superadmin", "admin_modul")
+_PERAN_ADMIN = {"superadmin", "admin_modul"}
+
+
+def _cek_wewenang(user: AuthenticatedUser, *peran: str) -> None:
+    if user.role != "superadmin" and _PERAN_ADMIN.intersection(peran):
+        raise ForbiddenException(
+            message="Hanya administrator utama yang dapat mengatur akun administrator."
+        )
 
 
 async def _cari_egov(db: AsyncSession | None, stmt) -> list[EgovUser]:
@@ -36,7 +54,7 @@ async def _cari_egov(db: AsyncSession | None, stmt) -> list[EgovUser]:
 
 @router.get("/pengguna", response_model=ApiListResponse[PenggunaResponse])
 async def list_pengguna(
-    _: AuthenticatedUser = Depends(_superadmin),
+    _: AuthenticatedUser = Depends(_pengelola),
     db: AsyncSession = Depends(get_db_eaurel),
     egov_db: AsyncSession | None = Depends(get_db_egov),
 ) -> ApiListResponse[PenggunaResponse]:
@@ -65,7 +83,7 @@ async def list_pengguna(
 @router.get("/akun-egov", response_model=ApiResponse[list[AkunEgov]])
 async def cari_akun_egov(
     q: str = Query(min_length=3, max_length=100),
-    _: AuthenticatedUser = Depends(_superadmin),
+    _: AuthenticatedUser = Depends(_pengelola),
     db: AsyncSession = Depends(get_db_eaurel),
     egov_db: AsyncSession | None = Depends(get_db_egov),
 ) -> ApiResponse[list[AkunEgov]]:
@@ -113,10 +131,11 @@ async def cari_akun_egov(
 )
 async def create_pengguna(
     payload: PenggunaCreate,
-    user: AuthenticatedUser = Depends(_superadmin),
+    user: AuthenticatedUser = Depends(_pengelola),
     db: AsyncSession = Depends(get_db_eaurel),
     egov_db: AsyncSession | None = Depends(get_db_egov),
 ) -> ApiResponse[PenggunaResponse]:
+    _cek_wewenang(user, payload.role)
     akun = await _cari_egov(egov_db, select(EgovUser).where(EgovUser.id == payload.egov_user_id))
     if not akun:
         raise NotFoundException(message="Akun EGOV tidak ditemukan.")
@@ -146,12 +165,13 @@ async def create_pengguna(
 async def update_pengguna(
     pengguna_id: str,
     payload: PenggunaUpdate,
-    user: AuthenticatedUser = Depends(_superadmin),
+    user: AuthenticatedUser = Depends(_pengelola),
     db: AsyncSession = Depends(get_db_eaurel),
 ) -> ApiResponse[PenggunaResponse]:
     item = await db.get(UserAccess, pengguna_id)
     if item is None:
         raise NotFoundException(message="Pengguna tidak ditemukan.")
+    _cek_wewenang(user, item.role, payload.role)
     if item.id == user.id and (payload.role != "superadmin" or not payload.is_active):
         raise BadRequestException(message="Anda tidak dapat mencabut akses akun sendiri.")
     item.role = payload.role

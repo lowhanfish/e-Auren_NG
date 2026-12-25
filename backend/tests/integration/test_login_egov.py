@@ -106,3 +106,32 @@ async def test_alur_login_pegawai(
     akses.is_active = False
     await db_session.commit()
     assert "dinonaktifkan" in (await login("nama_baru", "sandi-baru")).json()["message"]
+
+
+async def test_administrator_modul_hanya_mengatur_pengguna_biasa(
+    client: AsyncClient, db_session: AsyncSession, pegawai: AsyncSession
+) -> None:
+    modul = UserAccess(egov_user_id="adm", username="admin_uji", role="admin_modul")
+    utama = UserAccess(egov_user_id="utama", username="utama", role="superadmin")
+    db_session.add_all([modul, utama])
+    await db_session.commit()
+    masuk = await client.post(LOGIN, json={"identifier": "admin_uji", "password": "admin"})
+    csrf = {"X-CSRF-Token": masuk.json()["data"]["csrf_token"]}
+    url = "/api/v1/administrasi/pengguna"
+
+    for peran in ("superadmin", "admin_modul"):
+        data = {"egov_user_id": "abc123xyz", "role": peran}
+        assert (await client.post(url, json=data, headers=csrf)).status_code == 403
+    data = {"egov_user_id": "abc123xyz", "role": "auditor", "irban_id": "irban-1"}
+    baru = await client.post(url, json=data, headers=csrf)
+    assert baru.status_code == 201
+
+    # Tidak bisa menaikkan pengguna, menyentuh administrator utama, atau menaikkan diri sendiri
+    for sasaran in (baru.json()["data"]["id"], utama.id, modul.id):
+        ubah = {"role": "superadmin", "is_active": True}
+        assert (await client.put(f"{url}/{sasaran}", json=ubah, headers=csrf)).status_code == 403
+    ubah = {"role": "bupati", "is_active": False}
+    assert (await client.put(f"{url}/{utama.id}", json=ubah, headers=csrf)).status_code == 403
+
+    # Hanya mengurus pengguna, bukan data pengawasan
+    assert (await client.get("/api/v1/pkpt")).status_code == 403

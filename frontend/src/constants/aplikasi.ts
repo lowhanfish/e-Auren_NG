@@ -13,7 +13,7 @@ export const APLIKASI: Record<
     beranda: "/eaurel/dashboard",
     keterangan: "Perencanaan dan pelaksanaan",
     url: "",
-    roles: INTERNAL,
+    roles: [...INTERNAL, "ADMIN_MODUL"],
   },
   SIPATUH: {
     beranda: "/sipatuh/dashboard",
@@ -30,13 +30,19 @@ export const APLIKASI: Record<
 };
 
 export const LABEL_PERAN: Record<UserRole, string> = {
-  SUPER_ADMIN: "Inspektur / Super Admin",
+  SUPER_ADMIN: "Inspektur / Administrator Utama",
+  ADMIN_MODUL: "Administrator Modul",
   ADMIN_IRBAN: "Admin Irban",
   AUDITOR: "Auditor",
   BUPATI: "Bupati",
   PEMOHON_ASN: "Pemohon ASN",
   PEMOHON_NON_ASN: "Pemohon Non-ASN",
 };
+
+/** Administrator modul hanya mengurus pengguna, jadi berandanya halaman pengguna. */
+export function berandaUntuk(aplikasi: NamaAplikasi, role: UserRole): string {
+  return role === "ADMIN_MODUL" ? "/eaurel/administrasi" : APLIKASI[aplikasi].beranda;
+}
 
 const ROMAWI = ["I", "II", "III", "IV", "V"];
 

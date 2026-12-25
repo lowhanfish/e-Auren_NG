@@ -9,6 +9,7 @@ import { ArrowLeft, Lock, ShieldCheck, User } from "lucide-react";
 import { ThemeSettingsButton } from "@/components/items/ThemeSettingsButton";
 import { BButton } from "@/components/items/UIPrimitives";
 import { PilihanContoh } from "@/components/layout/LayarOffline";
+import { berandaUntuk } from "@/constants/aplikasi";
 import { ApiError } from "@/lib/api_error";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { UserRole } from "@/types/global";
@@ -17,7 +18,7 @@ function tujuan(role: UserRole): string {
   const next = new URLSearchParams(window.location.search).get("next") ?? "";
   // Hanya alamat di dalam portal, supaya tautan login tidak bisa mengarahkan ke situs lain
   if (/^\/(eaurel|sipatuh|besti-konsel)\/[\w/-]*$/.test(next)) return next;
-  return role === "PEMOHON_ASN" ? "/besti-konsel/pengajuan" : "/eaurel/dashboard";
+  return berandaUntuk(role === "PEMOHON_ASN" ? "Besti-Konsel" : "e-Aurel", role);
 }
 
 export default function LoginPage() {

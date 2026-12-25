@@ -3,12 +3,13 @@ import type { UserRole } from "@/types/global";
 
 // Bupati hanya membaca dasbor dan laporan (docs/ARCHITECTURE.md bagian 3)
 const PELAKSANA: UserRole[] = ["SUPER_ADMIN", "ADMIN_IRBAN", "AUDITOR"];
+const PEMBACA: UserRole[] = [...PELAKSANA, "BUPATI"];
 
 export const EAUREL_MENU: NavGroup[] = [
   {
     title: "Utama",
     items: [
-      { label: "Dasbor Eksekutif", href: "/eaurel/dashboard", desc: "Ringkasan & grafik 3D" },
+      { label: "Dasbor Eksekutif", href: "/eaurel/dashboard", desc: "Ringkasan & grafik 3D", roles: PEMBACA },
     ],
   },
   {
@@ -16,7 +17,7 @@ export const EAUREL_MENU: NavGroup[] = [
     items: [
       { label: "PKPT Berbasis Risiko", href: "/eaurel/pkpt", desc: "Rencana audit setahun", roles: PELAKSANA },
       { label: "Agenda & Surat Tugas", href: "/eaurel/agenda-st", desc: "Jadwal & penugasan tim", roles: PELAKSANA },
-      { label: "Laporan Berkala", href: "/eaurel/laporan-berkala", desc: "Ringkasan untuk Bupati" },
+      { label: "Laporan Berkala", href: "/eaurel/laporan-berkala", desc: "Ringkasan untuk Bupati", roles: PEMBACA },
     ],
   },
   {
@@ -38,7 +39,7 @@ export const EAUREL_MENU: NavGroup[] = [
   {
     title: "Administrasi",
     items: [
-      { label: "Pengguna & Akses", href: "/eaurel/administrasi", desc: "Peran & wilayah Irban", roles: ["SUPER_ADMIN"] },
+      { label: "Pengguna & Akses", href: "/eaurel/administrasi", desc: "Peran & wilayah Irban", roles: ["SUPER_ADMIN", "ADMIN_MODUL"] },
     ],
   },
 ];
