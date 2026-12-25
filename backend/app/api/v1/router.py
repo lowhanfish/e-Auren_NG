@@ -7,6 +7,7 @@ from app.api.v1.endpoints.internal.route import router as internal_router
 from app.api.v1.endpoints.jdih.route import router as jdih_router
 from app.api.v1.endpoints.pengawasan_spj.route import router as pengawasan_spj_router
 from app.api.v1.endpoints.pkpt.route import router as pkpt_router
+from app.api.v1.endpoints.ringkasan.route import router as ringkasan_router
 from app.core.config import settings
 from app.global_schemas.response import ApiResponse
 
@@ -34,4 +35,5 @@ api_v1_router.include_router(agenda_st_router)
 api_v1_router.include_router(pengawasan_spj_router)
 api_v1_router.include_router(audit_ai_router)
 api_v1_router.include_router(jdih_router)
+api_v1_router.include_router(ringkasan_router)
 api_v1_router.include_router(internal_router)

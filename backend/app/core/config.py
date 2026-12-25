@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     internal_api_key: str = "change-me-internal-service-key"
     sipatuh_api_url: str = ""
     besti_api_url: str = ""
+    sipatuh_service_token: str = ""
+    integration_timeout_seconds: float = 5.0
 
     # Gemini AI Hybrid Audit
     gemini_api_key: str = ""
