@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -10,7 +10,6 @@ import {
   ClipboardCheck,
   FileCheck2,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { HeroThreeCanvas } from "./HeroThreeCanvas";
 import { ThemeSettingsButton } from "@/components/items/ThemeSettingsButton";
@@ -89,7 +88,6 @@ export function LandingPortalClient() {
   const [qrOpen, setQrOpen] = useState(false);
   const [qrCode, setQrCode] = useState("");
   const [qrVerified, setQrVerified] = useState(false);
-  const titleRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
     const id = setInterval(() => setSpot((prev) => (prev + 1) % LEADERS.length), 5500);
@@ -155,25 +153,8 @@ export function LandingPortalClient() {
         </div>
       </header>
 
-      {/* Hero Section with Three.js + Sculptural 3D Typography + 3D Document Stack */}
-      <section
-        id="beranda"
-        className="ea-hero"
-        onMouseMove={(e) => {
-          const el = titleRef.current;
-          if (!el) return;
-          const rx = (e.clientY / window.innerHeight - 0.5) * -10;
-          const ry = (e.clientX / window.innerWidth - 0.5) * 12;
-          el.style.setProperty("--t3d-x", `${rx.toFixed(2)}deg`);
-          el.style.setProperty("--t3d-y", `${ry.toFixed(2)}deg`);
-        }}
-        onMouseLeave={() => {
-          const el = titleRef.current;
-          if (!el) return;
-          el.style.setProperty("--t3d-x", "3deg");
-          el.style.setProperty("--t3d-y", "-3deg");
-        }}
-      >
+      {/* Hero Section with Three.js + Crisp Solid-3D Typography + 3D Document Stack */}
+      <section id="beranda" className="ea-hero">
         <HeroThreeCanvas />
         <div className="relative z-10 mx-auto grid max-w-[1220px] items-center gap-12 px-5 py-14 sm:px-7 lg:grid-cols-[1.08fr_0.92fr] lg:py-16">
           <div>
@@ -185,21 +166,11 @@ export function LandingPortalClient() {
               e-Aurel / Pengawasan Terintegrasi
             </div>
 
-            <div className="ea-hero-title-wrap mb-7">
-              <h1 ref={titleRef} className="ea-hero-h1">
-                <span className="ea-h3d-line">
-                  <span className="ea-h3d-num hidden sm:inline-block">01</span>
-                  <span className="ea-w-plan">Rencanakan.</span>
-                </span>
-                <span className="ea-h3d-line ml-4 sm:ml-14">
-                  <span className="hidden h-0.5 w-10 -translate-y-1.5 rounded-full bg-brand/60 sm:inline-block" />
-                  <span className="ea-w-watch">Awasi.</span>
-                  <span className="ea-h3d-num hidden sm:inline-block">02</span>
-                </span>
-                <span className="ea-h3d-line ml-1 sm:ml-4">
-                  <span className="ea-w-done">Tuntaskan.</span>
-                  <Sparkles size={22} className="mt-1 shrink-0 text-brand" />
-                </span>
+            <div className="ea-hero-title-wrap mb-8">
+              <h1 className="ea-hero-h1">
+                <span className="ea-hero-word">Rencanakan.</span>
+                <span className="ea-hero-word">Awasi.</span>
+                <span className="ea-hero-word-accent">Tuntaskan.</span>
               </h1>
             </div>
 
