@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useAuthStore } from "@/store/useAuthStore";
 import { ThemeSettingsButton } from "@/components/items/ThemeSettingsButton";
 import { BButton } from "@/components/items/UIPrimitives";
+import { API_BASE_URL } from "@/lib/api";
 import type { UserRole } from "@/types/global";
 
 const ROLE_OPTIONS: { value: UserRole; label: string; redirect: string }[] = [
@@ -26,11 +27,40 @@ export default function LoginPage() {
   const [password, setPassword] = useState("••••••••");
   const [role, setRole] = useState<UserRole>("SUPER_ADMIN");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    loginDemo(role, username.trim() || "administrator");
+    const id = username.trim() || "administrator";
     const target = ROLE_OPTIONS.find((r) => r.value === role)?.redirect ?? "/eaurel/dashboard";
-    toast.success(`Berhasil masuk sebagai ${ROLE_OPTIONS.find((r) => r.value === role)?.label}`);
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ identifier: id, password }),
+      });
+      if (res.ok) {
+        const body = await res.json();
+        const backendRole = body?.data?.user?.role;
+        const mappedRole: UserRole =
+          backendRole === "superadmin"
+            ? "SUPER_ADMIN"
+            : backendRole === "admin_irban"
+              ? "ADMIN_IRBAN"
+              : backendRole === "auditor"
+                ? "AUDITOR"
+                : backendRole === "bupati"
+                  ? "BUPATI"
+                  : role;
+        loginDemo(mappedRole, body?.data?.user?.nama || id);
+        toast.success(`Berhasil masuk (${body?.data?.mode?.toUpperCase() ?? "SSO"})`);
+        router.push(target);
+        return;
+      }
+    } catch {
+      // Backend offline: fall through to frontend preview mode
+    }
+    loginDemo(role, id);
+    toast.success(`Masuk mode preview sebagai ${ROLE_OPTIONS.find((r) => r.value === role)?.label}`);
     router.push(target);
   };
 
