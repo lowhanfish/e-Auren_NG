@@ -18,7 +18,7 @@ export const PALETTE_OPTIONS: { id: ThemePalette; label: string; swatch: string 
   { id: "blue", label: "Biru", swatch: "#0ea5e9" },
   { id: "gold", label: "Gold", swatch: "#d4af6a" },
   { id: "silver", label: "Silver", swatch: "#94a3b8" },
-  { id: "amber", label: "Amber", swatch: "#f59e0b" },
+  { id: "amber", label: "Yellow", swatch: "#f6e05e" },
   { id: "green", label: "Hijau", swatch: "#10b981" },
   { id: "maroon", label: "Maroon", swatch: "#7f1d2d" },
 ];

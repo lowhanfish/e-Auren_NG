@@ -9,7 +9,7 @@ const THREE_COLORS: Record<ThemePalette, { light: [number, number]; dark: [numbe
   blue: { light: [0x0284c7, 0x0ea5e9], dark: [0x38bdf8, 0x7dd3fc] },
   gold: { light: [0x885e22, 0xb58842], dark: [0xe8c48a, 0xe8c48a] },
   silver: { light: [0x475569, 0x64748b], dark: [0xcbd5e1, 0x94a3b8] },
-  amber: { light: [0xb45309, 0xd97706], dark: [0xfbbf24, 0xf59e0b] },
+  amber: { light: [0xa1820b, 0xeab308], dark: [0xf6e05e, 0xfef08a] },
   green: { light: [0x059669, 0x10b981], dark: [0x34d399, 0x6ee7b7] },
   maroon: { light: [0x7f1d2d, 0x9b2236], dark: [0xe38896, 0xe38896] },
 };
