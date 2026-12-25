@@ -1,5 +1,6 @@
 from fastapi import APIRouter, status
 
+from app.api.v1.endpoints.administrasi.route import router as administrasi_router
 from app.api.v1.endpoints.agenda_st.route import router as agenda_st_router
 from app.api.v1.endpoints.audit_ai.route import router as audit_ai_router
 from app.api.v1.endpoints.auth.route import router as auth_router
@@ -7,7 +8,9 @@ from app.api.v1.endpoints.internal.route import router as internal_router
 from app.api.v1.endpoints.jdih.route import router as jdih_router
 from app.api.v1.endpoints.pengawasan_spj.route import router as pengawasan_spj_router
 from app.api.v1.endpoints.pkpt.route import router as pkpt_router
+from app.api.v1.endpoints.publik.route import router as publik_router
 from app.api.v1.endpoints.ringkasan.route import router as ringkasan_router
+from app.api.v1.endpoints.sipatuh.route import router as sipatuh_router
 from app.core.config import settings
 from app.global_schemas.response import ApiResponse
 
@@ -36,4 +39,7 @@ api_v1_router.include_router(pengawasan_spj_router)
 api_v1_router.include_router(audit_ai_router)
 api_v1_router.include_router(jdih_router)
 api_v1_router.include_router(ringkasan_router)
+api_v1_router.include_router(sipatuh_router)
+api_v1_router.include_router(administrasi_router)
+api_v1_router.include_router(publik_router)
 api_v1_router.include_router(internal_router)

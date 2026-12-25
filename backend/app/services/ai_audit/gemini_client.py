@@ -55,7 +55,7 @@ async def analyze_with_gemini_or_fallback(
 
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{settings.gemini_model}:generateContent?key={settings.gemini_api_key}"
+        f"{settings.gemini_model}:generateContent"
     )
     prompt = (
         f"Judul Dokumen: {judul_dokumen}\n"
@@ -70,7 +70,9 @@ async def analyze_with_gemini_or_fallback(
 
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(url, json=body)
+            resp = await client.post(
+                url, json=body, headers={"x-goog-api-key": settings.gemini_api_key}
+            )
             resp.raise_for_status()
             data = resp.json()
             text = (
@@ -89,7 +91,7 @@ async def analyze_with_gemini_or_fallback(
                 "saran_pengujian_lanjutan": list(parsed.get("saran_pengujian_lanjutan", [])),
             }
     except Exception as exc:
-        logger.warning("Panggilan Gemini gagal, menggunakan fallback: %s", exc)
+        logger.warning("Panggilan Gemini gagal, menggunakan fallback: %s", type(exc).__name__)
         risk = infer_risk_from_rules(rule_findings)
         return (
             "RULE_ENGINE+FALLBACK",

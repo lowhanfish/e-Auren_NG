@@ -62,6 +62,18 @@ _DEMO_ACCOUNTS: dict[str, dict] = {
 }
 
 
+async def resolve_current_access(db: AsyncSession, user_id: str) -> dict[str, str | None]:
+    """Peran dan wilayah terkini, supaya perubahan hak akses berlaku pada refresh berikutnya."""
+    if any(user_id == demo["egov_user_id"] for demo in _DEMO_ACCOUNTS.values()):
+        if settings.is_production or not settings.allow_demo_auth:
+            raise UnauthorizedException(message="Akun demo tidak aktif.")
+        return {}
+    access = await db.get(UserAccess, user_id)
+    if access is None or not access.is_active:
+        raise UnauthorizedException(message="Akses Anda di e-Aurel sudah tidak aktif.")
+    return {"role": access.role, "irban_id": access.irban_id}
+
+
 async def _fetch_simpeg_profile(
     simpeg_session: AsyncSession | None, nip: str | None
 ) -> dict[str, str | None]:

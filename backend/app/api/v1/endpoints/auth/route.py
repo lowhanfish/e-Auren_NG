@@ -9,7 +9,7 @@ from app.api.deps import (
     get_db_simpeg,
 )
 from app.api.v1.endpoints.auth.schema import AuthSessionResponse, LoginRequest, UserProfileDTO
-from app.api.v1.endpoints.auth.service import authenticate_user
+from app.api.v1.endpoints.auth.service import authenticate_user, resolve_current_access
 from app.core.cookies import REFRESH_TOKEN_COOKIE, clear_auth_cookies, set_auth_cookies
 from app.core.exceptions import UnauthorizedException
 from app.core.security import create_token_pair, decode_refresh_token
@@ -41,6 +41,8 @@ async def login(
         "nip": user.nip,
         "role": user.role,
         "irban_id": user.irban_id,
+        "jabatan": user.jabatan,
+        "unit_kerja": user.unit_kerja,
     }
     access_token, refresh_token = create_token_pair(claims)
     csrf_token = set_auth_cookies(response, access_token, refresh_token)
@@ -56,6 +58,7 @@ async def login(
 async def refresh_session(
     request: Request,
     response: Response,
+    db: AsyncSession = Depends(get_db_eaurel),
 ) -> ApiResponse[AuthSessionResponse]:
     refresh_token = request.cookies.get(REFRESH_TOKEN_COOKIE)
     if not refresh_token:
@@ -69,10 +72,13 @@ async def refresh_session(
         "nip": payload.get("nip"),
         "role": str(payload.get("role", "auditor")),
         "irban_id": payload.get("irban_id"),
+        "jabatan": payload.get("jabatan"),
+        "unit_kerja": payload.get("unit_kerja"),
     }
+    claims |= await resolve_current_access(db, claims["sub"])
     new_access, new_refresh = create_token_pair(claims)
     csrf_token = set_auth_cookies(response, new_access, new_refresh)
-    user = UserProfileDTO(**claims)
+    user = UserProfileDTO(id=claims["sub"], **claims)
     return ApiResponse(
         statusCode=status.HTTP_200_OK,
         message="Sesi berhasil diperbarui.",
@@ -105,5 +111,7 @@ async def me(
             nip=user.nip,
             role=user.role,
             irban_id=user.irban_id,
+            jabatan=user.jabatan,
+            unit_kerja=user.unit_kerja,
         ),
     )

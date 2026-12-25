@@ -21,19 +21,19 @@ router = APIRouter(tags=["Ringkasan Lintas Aplikasi (Read-Only)"])
 _pembaca = require_roles("superadmin", "admin_irban", "auditor", "bupati")
 
 
-def _tahun(tahun: int | None = Query(default=None, ge=2020, le=2035)) -> int:
+def tahun_aktif(tahun: int | None = Query(default=None, ge=2020, le=2035)) -> int:
     return tahun or date.today().year
 
 
-def _cakupan_irban(user: AuthenticatedUser = Depends(_pembaca)) -> str | None:
+def cakupan_irban(user: AuthenticatedUser = Depends(_pembaca)) -> str | None:
     """Admin Irban dan auditor hanya melihat wilayahnya, sama seperti daftar PKPT dan ST."""
     return user.irban_id if user.role in {"admin_irban", "auditor"} else None
 
 
 @router.get("/dashboard/summary", response_model=ApiResponse[DashboardSummary])
 async def dashboard_summary(
-    tahun: int = Depends(_tahun),
-    irban_id: str | None = Depends(_cakupan_irban),
+    tahun: int = Depends(tahun_aktif),
+    irban_id: str | None = Depends(cakupan_irban),
     db: AsyncSession = Depends(get_db_eaurel),
 ) -> ApiResponse[DashboardSummary]:
     return ApiResponse(
@@ -45,8 +45,8 @@ async def dashboard_summary(
 
 @router.get("/laporan-berkala/summary", response_model=ApiResponse[LaporanBerkalaSummary])
 async def laporan_berkala_summary(
-    tahun: int = Depends(_tahun),
-    irban_id: str | None = Depends(_cakupan_irban),
+    tahun: int = Depends(tahun_aktif),
+    irban_id: str | None = Depends(cakupan_irban),
     db: AsyncSession = Depends(get_db_eaurel),
 ) -> ApiResponse[LaporanBerkalaSummary]:
     return ApiResponse(
@@ -58,8 +58,8 @@ async def laporan_berkala_summary(
 
 @router.get("/analisis-temuan/summary", response_model=ApiResponse[AnalisisTemuanSummary])
 async def analisis_temuan_summary(
-    tahun: int = Depends(_tahun),
-    irban_id: str | None = Depends(_cakupan_irban),
+    tahun: int = Depends(tahun_aktif),
+    irban_id: str | None = Depends(cakupan_irban),
 ) -> ApiResponse[AnalisisTemuanSummary]:
     return ApiResponse(
         statusCode=status.HTTP_200_OK,

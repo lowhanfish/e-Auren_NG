@@ -10,7 +10,12 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 StatusSumber = Literal[
-    "terhubung", "belum_dikonfigurasi", "ditolak", "tidak_terjangkau", "respons_tidak_valid"
+    "terhubung",
+    "belum_dikonfigurasi",
+    "ditolak",
+    "tidak_ditemukan",
+    "tidak_terjangkau",
+    "respons_tidak_valid",
 ]
 
 
@@ -52,6 +57,8 @@ async def get_json(
     if resp.status_code in (401, 403):
         logger.warning("%s menolak akses layanan (HTTP %s)", layanan, resp.status_code)
         raise IntegrationError("ditolak", f"{layanan} menolak kredensial layanan e-Aurel.")
+    if resp.status_code == 404:
+        raise IntegrationError("tidak_ditemukan", f"Data tidak ditemukan di {layanan}.")
     if resp.status_code != 200:
         logger.warning("%s menjawab HTTP %s", layanan, resp.status_code)
         raise IntegrationError(

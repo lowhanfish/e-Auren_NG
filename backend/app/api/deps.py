@@ -23,6 +23,8 @@ class AuthenticatedUser:
     nip: str | None
     role: str
     irban_id: str | None
+    jabatan: str | None = None
+    unit_kerja: str | None = None
 
 
 async def get_db_eaurel() -> AsyncIterator[AsyncSession]:
@@ -67,6 +69,8 @@ async def get_current_user(request: Request) -> AuthenticatedUser:
         nip=payload.get("nip"),
         role=str(payload.get("role", "auditor")),
         irban_id=payload.get("irban_id"),
+        jabatan=payload.get("jabatan"),
+        unit_kerja=payload.get("unit_kerja"),
     )
 
 
