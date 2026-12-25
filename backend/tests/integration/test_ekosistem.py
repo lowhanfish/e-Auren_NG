@@ -126,7 +126,16 @@ async def test_refresh_mengikuti_hak_akses_terkini(
 
 
 async def test_daftarkan_pengguna_egov(client: AsyncClient, egov: None) -> None:
-    csrf = await _login(client, "inspektur")
+    access, _ = create_token_pair({"sub": "adm", "username": "admin", "role": "superadmin"})
+    client.cookies.set("eaurel_access_token", access)
+    csrf = {"X-CSRF-Token": "uji"}
+    tanpa_cookie = await client.post(
+        f"{API}/administrasi/pengguna",
+        json={"egov_user_id": "77", "role": "auditor", "irban_id": "irban-1"},
+        headers=csrf,
+    )
+    assert tanpa_cookie.status_code == 403
+    client.cookies.set("csrf_token", "uji")
     cari = await client.get(f"{API}/administrasi/akun-egov", params={"q": "budi"})
     assert cari.json()["data"][0]["terdaftar"] is False
 

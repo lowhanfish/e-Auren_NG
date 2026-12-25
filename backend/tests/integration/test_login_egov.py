@@ -32,6 +32,7 @@ async def pegawai(client: AsyncClient) -> AsyncIterator[AsyncSession]:
                 EgovUser(
                     id="abc123xyz", username="pegawai", nama_nip=NIP, password=hash_password("uji")
                 ),
+                EgovUser(id="adm", username="admin_uji", password=hash_password("admin")),
                 SimpegJabatan(_id="j1", jabatan="Auditor Muda"),
                 SimpegBiodata(id="a", nip=NIP, nama="LAMA", KEDUDUKAN_HUKUM_ID=9),
                 SimpegBiodata(
@@ -66,9 +67,13 @@ async def test_alur_login_pegawai(
     assert (await login("tidak-ada", "uji")).status_code == 401
     belum = await login("pegawai", "uji")
     assert belum.status_code == 403
-    assert "belum terdaftar" in belum.json()["message"]
+    assert "belum diberi hak akses" in belum.json()["message"]
 
-    admin = await login("inspektur", "x")
+    # Akun demo tertutup begitu EGOV terhubung, dan admin pun harus punya hak akses
+    assert (await login("inspektur", "x")).status_code == 401
+    db_session.add(UserAccess(egov_user_id="adm", username="lama", role="superadmin"))
+    await db_session.commit()
+    admin = await login("admin_uji", "admin")
     daftar = await client.post(
         "/api/v1/administrasi/pengguna",
         json={"egov_user_id": "abc123xyz", "role": "auditor", "irban_id": "irban-1"},
@@ -92,9 +97,9 @@ async def test_alur_login_pegawai(
     assert (await login("nama_baru", "uji")).status_code == 401
     baru = await login("nama_baru", "sandi-baru")
     assert baru.json()["data"]["user"]["role"] == "auditor"
-    await login("inspektur", "x")
+    await login("admin_uji", "admin")
     daftar_akun = (await client.get("/api/v1/administrasi/pengguna")).json()["data"]
-    assert daftar_akun[0]["username"] == "nama_baru"
+    assert [a["username"] for a in daftar_akun] == ["admin_uji", "nama_baru"]
 
     akses = await db_session.get(UserAccess, daftar.json()["data"]["id"])
     assert akses is not None

@@ -2,7 +2,7 @@ import hmac
 
 from fastapi import Request
 
-from app.core.cookies import CSRF_TOKEN_COOKIE
+from app.core.cookies import ACCESS_TOKEN_COOKIE, CSRF_TOKEN_COOKIE
 from app.core.exceptions import ForbiddenException
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -17,8 +17,8 @@ async def verify_csrf(request: Request) -> None:
     header_token = request.headers.get("X-CSRF-Token")
 
     # Enforce when auth cookie is present or CSRF cookie exists
-    if not cookie_token:
+    if not cookie_token and ACCESS_TOKEN_COOKIE not in request.cookies:
         return
 
-    if not header_token or not hmac.compare_digest(cookie_token, header_token):
+    if not cookie_token or not header_token or not hmac.compare_digest(cookie_token, header_token):
         raise ForbiddenException(message="Token CSRF tidak valid atau tidak ditemukan.")

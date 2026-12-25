@@ -13,6 +13,14 @@ from app.models.simpeg.biodata import SimpegBiodata, SimpegInstansi, SimpegJabat
 
 logger = logging.getLogger(__name__)
 
+
+def _egov_belum_terhubung() -> AppException:
+    """Jangan menyalahkan kata sandi bila akunnya memang tidak bisa diperiksa."""
+    return AppException(
+        503, "Database akun pegawai (EGOV) belum terhubung, jadi akun belum bisa diperiksa."
+    )
+
+
 # Development-only demo accounts so SSO UI can be tested before EGOV MySQL is connected.
 _DEMO_ACCOUNTS: dict[str, dict] = {
     "inspektur": {
@@ -125,8 +133,10 @@ async def resolve_current_identity(
 
     Bila EGOV sedang tidak terjangkau, sesi berjalan memakai identitas terakhirnya.
     """
-    if egov_session is None or egov_user_id.startswith("demo-"):
+    if egov_session is None:
         return {}
+    if egov_user_id.startswith("demo-"):
+        raise UnauthorizedException(message="Akun demo tidak aktif karena EGOV sudah terhubung.")
     try:
         stmt = select(EgovUser).where(EgovUser.id == egov_user_id).limit(1)
         akun = (await egov_session.execute(stmt)).scalar_one_or_none()
@@ -149,7 +159,6 @@ async def authenticate_user(
     simpeg_session: AsyncSession | None,
 ) -> tuple[UserProfileDTO, str]:
     key = identifier.strip().lower()
-    egov_terjangkau = egov_session is not None
 
     # 1. Try real EGOV authentication when configured & reachable
     if egov_session is not None:
@@ -185,13 +194,19 @@ async def authenticate_user(
                 access = (await eaurel_session.execute(access_stmt)).scalar_one_or_none()
                 if access is None:
                     raise ForbiddenException(
-                        message="Akun EGOV Anda benar, tetapi belum terdaftar di e-Aurel. "
+                        message="Akun EGOV Anda benar, tetapi belum diberi hak akses di e-Aurel. "
                         "Hubungi admin Inspektorat."
                     )
                 if not access.is_active:
                     raise ForbiddenException(
                         message="Akun Anda dinonaktifkan di e-Aurel. Hubungi admin Inspektorat."
                     )
+
+                # Keterangan username di data hak akses mengikuti EGOV
+                if (access.username, access.nip) != (egov_user.username, egov_user.nama_nip):
+                    access.username, access.nip = egov_user.username, egov_user.nama_nip
+                    await eaurel_session.commit()
+                    await eaurel_session.refresh(access)
 
                 profile = await _fetch_simpeg_profile(simpeg_session, egov_user.nama_nip)
                 return (
@@ -212,10 +227,11 @@ async def authenticate_user(
         except (UnauthorizedException, ForbiddenException):
             raise
         except Exception as exc:
-            egov_terjangkau = False
-            logger.warning("Koneksi EGOV tidak tersedia, cek mode demo: %s", exc)
+            logger.warning("Koneksi EGOV tidak tersedia: %s", exc)
+            raise _egov_belum_terhubung() from exc
+        raise UnauthorizedException(message="Username/NIP atau kata sandi salah.")
 
-    # 2. Safe development-only demo fallback when EGOV DB is unavailable
+    # 2. Akun demo hanya untuk pengembangan tanpa EGOV; begitu EGOV diatur, jalur ini tertutup
     if not settings.is_production and settings.allow_demo_auth and key in _DEMO_ACCOUNTS:
         demo = _DEMO_ACCOUNTS[key]
         return (
@@ -234,10 +250,4 @@ async def authenticate_user(
             "demo",
         )
 
-    if not egov_terjangkau:
-        # Jangan menyalahkan kata sandi bila akunnya memang tidak bisa diperiksa
-        raise AppException(
-            503,
-            "Database akun pegawai (EGOV) belum terhubung, jadi akun belum bisa diperiksa.",
-        )
-    raise UnauthorizedException(message="Username/NIP atau kata sandi salah.")
+    raise _egov_belum_terhubung()
