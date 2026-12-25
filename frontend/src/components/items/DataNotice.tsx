@@ -1,13 +1,18 @@
+"use client";
+
 import { AlertTriangle, WifiOff } from "lucide-react";
+import { useAuthStore } from "@/store/useAuthStore";
 import { BButton } from "./UIPrimitives";
 
 /** Penanda bahwa angka/baris yang tampil adalah contoh, bukan data backend. */
 export function MockNotice({ show, text }: { show?: boolean; text?: string }) {
-  if (!show) return null;
+  // Dalam mode contoh, kerangka halaman sudah menampilkan pemberitahuan yang sama
+  const modeContoh = useAuthStore((s) => s.status === "contoh");
+  if (!show || modeContoh) return null;
   return (
     <div
       role="status"
-      className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-ink"
+      className="flex items-start gap-2.5 rounded-xl border border-mark/50 bg-mark/12 px-4 py-3 text-xs text-ink"
     >
       <WifiOff size={15} className="mt-0.5 shrink-0 text-amber-500" />
       <p>

@@ -1,40 +1,42 @@
 import type { NavGroup } from "@/components/layout/AppShell";
+import type { UserRole } from "@/types/global";
+
+// Bupati hanya membaca dasbor dan laporan (docs/ARCHITECTURE.md bagian 3)
+const PELAKSANA: UserRole[] = ["SUPER_ADMIN", "ADMIN_IRBAN", "AUDITOR"];
 
 export const EAUREL_MENU: NavGroup[] = [
   {
-    title: "Utama",
+    title: "Ringkasan",
     items: [
-      { label: "Dasbor Eksekutif", href: "/eaurel/dashboard", desc: "Ringkasan & grafik 3D" },
+      { label: "Dasbor", href: "/eaurel/dashboard" },
+      { label: "Laporan berkala", href: "/eaurel/laporan-berkala" },
     ],
   },
   {
-    title: "Rencana & Laporan",
+    title: "Perencanaan",
     items: [
-      { label: "PKPT Berbasis Risiko", href: "/eaurel/pkpt", desc: "Rencana audit setahun" },
-      { label: "Agenda & Surat Tugas", href: "/eaurel/agenda-st", desc: "Jadwal & penugasan tim" },
-      { label: "Laporan Berkala", href: "/eaurel/laporan-berkala", desc: "Ringkasan untuk Bupati" },
+      { label: "PKPT", href: "/eaurel/pkpt", roles: PELAKSANA },
+      { label: "Agenda dan surat tugas", href: "/eaurel/agenda-st", roles: PELAKSANA },
     ],
   },
   {
-    title: "Pemeriksaan & AI",
+    title: "Pemeriksaan",
     items: [
-      { label: "Pengawasan Bulanan (SPJ)", href: "/eaurel/pengawasan-spj", desc: "Periksa SPJ dari OPD" },
-      { label: "Audit Awal Otomatis", href: "/eaurel/audit-ai", desc: "Analisis dibantu Gemini AI" },
-      { label: "Analisis Temuan", href: "/eaurel/analisis-temuan", desc: "Read-only dari SIPATUH" },
-      { label: "SIMPEL DESA", href: "/eaurel/simpel-desa", desc: "Risiko & pengawasan desa" },
+      { label: "Pengawasan SPJ", href: "/eaurel/pengawasan-spj", roles: PELAKSANA },
+      { label: "Audit awal", href: "/eaurel/audit-ai", roles: PELAKSANA },
+      { label: "Analisis temuan", href: "/eaurel/analisis-temuan", roles: PELAKSANA },
+      { label: "SIMPEL DESA", href: "/eaurel/simpel-desa", roles: PELAKSANA, contoh: true },
     ],
   },
   {
-    title: "Pencegahan & Referensi",
+    title: "Pencegahan dan rujukan",
     items: [
-      { label: "Pencegahan & Integritas", href: "/eaurel/pencegahan", desc: "MCSP, SPI, UPG, SAKIP, SPIP" },
-      { label: "JDIH Pengawasan", href: "/eaurel/jdih", desc: "Regulasi & basis RAG" },
+      { label: "Pencegahan", href: "/eaurel/pencegahan", roles: PELAKSANA, contoh: true },
+      { label: "JDIH pengawasan", href: "/eaurel/jdih", roles: PELAKSANA },
     ],
   },
   {
-    title: "Administrasi",
-    items: [
-      { label: "Pengguna & Akses", href: "/eaurel/administrasi", desc: "SSO EGOV & Irban scoping" },
-    ],
+    title: "Pengaturan",
+    items: [{ label: "Pengguna", href: "/eaurel/administrasi", roles: ["SUPER_ADMIN"] }],
   },
 ];

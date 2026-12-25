@@ -1,16 +1,7 @@
 import type { ApiResponse } from "@/types/global";
+import { useAuthStore } from "@/store/useAuthStore";
+import { ApiError } from "./api_error";
 import { fetchSecure } from "./api_secure";
-
-/** Galat yang dijawab backend (401/403/409/422/5xx). Bukan kondisi offline. */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public readonly statusCode: number,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
 
 /** `isMock` bernilai true bila data berasal dari contoh lokal, bukan backend. */
 export interface Sourced<T> {
@@ -48,6 +39,7 @@ export async function fetchWithFallback<T>(
     if (err instanceof TypeError) return { data: fallback(), isMock: true };
     throw new ApiError("Respons server tidak dapat dibaca.", 0);
   }
+  if (!res.success && res.statusCode === 401) useAuthStore.getState().sesiBerakhir();
   if (!res.success) throw new ApiError(describeError(res), res.statusCode);
   return { data: res.data, isMock: false };
 }

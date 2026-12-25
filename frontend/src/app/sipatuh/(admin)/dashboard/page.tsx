@@ -1,56 +1,87 @@
 "use client";
 
-import { Chart3DBar } from "@/components/charts/Chart3DBar";
-import { Chart3DDonut } from "@/components/charts/Chart3DDonut";
-import { StatusBadge } from "@/components/items/UIPrimitives";
+import { BatangMendatar } from "@/components/charts/BatangMendatar";
+import { ErrorNotice, MockNotice } from "@/components/items/DataNotice";
+import {
+  angkaSipatuh,
+  DeretAngka,
+  StatusTindakLanjut,
+  SumberBadge,
+  SumberKosong,
+  TabelOpd,
+} from "../../../eaurel/(admin)/_ringkasan/components";
+import type { SipatuhSummary } from "../../../eaurel/(admin)/_ringkasan/types";
+import { useAnalisisTemuan } from "../../../eaurel/(admin)/_ringkasan/useRingkasan";
 
-const PER_IRBAN = [
-  { label: "Irban I", value: 94, sublabel: "Penyelesaian TLHP" },
-  { label: "Irban II", value: 89, sublabel: "Penyelesaian TLHP" },
-  { label: "Irban III", value: 91, sublabel: "Penyelesaian TLHP" },
-  { label: "Irban IV", value: 88, sublabel: "Penyelesaian TLHP" },
-  { label: "Irves", value: 96, sublabel: "Penyelesaian TLHP" },
-];
-
-const STATUS_SLICE = [
-  { label: "Sesuai", value: 142, color: "#10b981" },
-  { label: "Dalam Proses", value: 28, color: "#f59e0b" },
-  { label: "Belum TL", value: 12, color: "#f43f5e" },
-  { label: "TPTD", value: 4, color: "#64748b" },
-];
+/** Persentase per Irban dihitung dari jumlah rekomendasi, bukan rata-rata persen OPD. */
+function tuntasPerIrban(data: SipatuhSummary) {
+  const irban = new Map<string, { selesai: number; total: number }>();
+  for (const o of data.opd_breakdown) {
+    const n = irban.get(o.irban_nama) ?? { selesai: 0, total: 0 };
+    irban.set(o.irban_nama, {
+      selesai: n.selesai + o.selesai,
+      total: n.total + o.total_rekomendasi,
+    });
+  }
+  return [...irban]
+    .filter(([, n]) => n.total > 0)
+    .map(([nama, n]) => ({
+      label: nama.replace("Inspektur Pembantu Wilayah", "Irban"),
+      nilai: Math.round((n.selesai / n.total) * 1000) / 10,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
 
 export default function SipatuhDashboardPage() {
+  const { data: result, isPending, error, refetch } = useAnalisisTemuan();
+  const sumber = result?.data.sipatuh;
+  const data = sumber?.data;
+  const perIrban = data ? tuntasPerIrban(data) : [];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
-            Single Source of Truth · TLHP
-          </p>
-          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Dashboard SIPATUH</h1>
-          <p className="mt-1 text-xs text-muted">
-            Mengelola LHP, Temuan, Rekomendasi, Tindak Lanjut, SP1–SP3, &amp; TTE BSrE. Referensi
-            PKPT &amp; Surat Tugas ditarik <strong>read-only</strong> dari <strong>e-Aurel</strong>.
-          </p>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Tindak lanjut hasil pengawasan{result && ` ${result.data.tahun}`}
+        </h1>
+        {sumber && <SumberBadge nama="SIPATUH" sumber={sumber} isMock={result.isMock} />}
+      </div>
+
+      <MockNotice
+        show={result?.isMock}
+        text="Data contoh. Backend tidak terjangkau, jadi angka di halaman ini bukan data SIPATUH."
+      />
+      <ErrorNotice error={error} onRetry={() => refetch()} />
+      {isPending && <p className="text-sm text-muted">Memuat data…</p>}
+      {sumber && !data && (
+        <div className="ea-card p-6">
+          <SumberKosong pesan={sumber.pesan} />
         </div>
-        <StatusBadge label="Scoping 5 Irban" />
-      </div>
+      )}
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        <section className="ea-card p-6">
-          <h2 className="mb-4 text-lg font-extrabold tracking-tight">
-            Komparasi Kinerja Penyelesaian per Irban (3D)
-          </h2>
-          <Chart3DBar data={PER_IRBAN} unit="%" />
-        </section>
-
-        <section className="ea-card p-6">
-          <h2 className="mb-4 text-lg font-extrabold tracking-tight">
-            Status Verifikasi Manual Rekomendasi (3D)
-          </h2>
-          <Chart3DDonut slices={STATUS_SLICE} centerValue="92%" centerLabel="Sesuai" />
-        </section>
-      </div>
+      {data && (
+        <>
+          <DeretAngka items={angkaSipatuh(data)} />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section className="ea-card p-5 sm:p-6">
+              <h2 className="mb-5 text-base font-semibold">Status rekomendasi</h2>
+              <StatusTindakLanjut data={data} />
+            </section>
+            <section className="ea-card p-5 sm:p-6">
+              <h2 className="mb-5 text-base font-semibold">Rekomendasi tuntas per Irban</h2>
+              {perIrban.length > 0 ? (
+                <BatangMendatar data={perIrban} satuan="%" maks={100} />
+              ) : (
+                <SumberKosong pesan="Belum ada rekomendasi tahun ini." />
+              )}
+            </section>
+          </div>
+          <section className="ea-card p-5 sm:p-6">
+            <h2 className="mb-2 text-base font-semibold">Tunggakan per OPD</h2>
+            <TabelOpd data={data} />
+          </section>
+        </>
+      )}
     </div>
   );
 }

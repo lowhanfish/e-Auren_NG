@@ -33,7 +33,7 @@ export function ThemeSettingsButton() {
 
       {open && (
         <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-2xl border border-line bg-surface p-3.5 shadow-2xl">
-          <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
             Mode Tampilan
           </p>
           <div className="mb-3.5 grid grid-cols-2 gap-1.5">
@@ -53,7 +53,7 @@ export function ThemeSettingsButton() {
             ))}
           </div>
 
-          <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
             Nuansa Warna
           </p>
           <div className="grid grid-cols-2 gap-1.5">

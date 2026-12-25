@@ -1,52 +1,133 @@
-import { StatusBadge } from "@/components/items/UIPrimitives";
+"use client";
 
-const LHP_ROWS = [
-  { no: "04/LHP/2026", stRef: "ST-700/112/2026", opd: "Dinas Kesehatan", irban: "Irban I", umur: "34 hari", status: "SP1 Eligible" },
-  { no: "03/LHP/2026", stRef: "ST-700/098/2026", opd: "Dinas Pendidikan", irban: "Irban II", umur: "18 hari", status: "Dalam Proses" },
-  { no: "01/LHP/2026", stRef: "ST-700/041/2026", opd: "BKAD", irban: "Irban I", umur: "—", status: "Selesai" },
-];
+import { useState, type FormEvent } from "react";
+import { ErrorNotice, MockNotice, TableStateRow } from "@/components/items/DataNotice";
+import { BButton, StatusBadge } from "@/components/items/UIPrimitives";
+import { formatNumber, formatTanggalID } from "@/utilities/format";
+import { SumberBadge, SumberKosong } from "../../../eaurel/(admin)/_ringkasan/components";
+import { LHP_PER_HALAMAN, useLhp } from "../_data/useSipatuh";
 
 export default function SipatuhLhpPage() {
+  const [page, setPage] = useState(1);
+  const [ketik, setKetik] = useState("");
+  const [cari, setCari] = useState("");
+  const { data: result, isPending, error, refetch } = useLhp(page, cari);
+  const sumber = result?.data;
+  const daftar = sumber?.data;
+  const halaman = Math.max(1, Math.ceil((daftar?.total ?? 0) / LHP_PER_HALAMAN));
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setPage(1);
+    setCari(ketik.trim());
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">SIPATUH · LHP</p>
-        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Daftar Laporan Hasil Pemeriksaan</h1>
-        <p className="mt-1 text-xs text-muted">
-          Kolom <strong>Ref. ST</strong> ditarik otomatis secara read-only dari modul Agenda &amp; Surat Tugas <strong>e-Aurel</strong>.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Laporan hasil pemeriksaan</h1>
+          <p className="mt-1 text-sm text-muted">
+            LHP tahun berjalan. Penambahan dan perubahan dilakukan di aplikasi SIPATUH.
+          </p>
+        </div>
+        {sumber && <SumberBadge nama="SIPATUH" sumber={sumber} isMock={result.isMock} />}
       </div>
-      <div className="ea-card overflow-x-auto p-4">
-        <table className="w-full min-w-[680px] border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-line text-[10.5px] font-extrabold uppercase tracking-wider text-muted">
-              <th className="px-3 py-3">Nomor LHP</th>
-              <th className="px-3 py-3">Ref. ST (e-Aurel)</th>
-              <th className="px-3 py-3">OPD</th>
-              <th className="px-3 py-3">Irban</th>
-              <th className="px-3 py-3">Umur TL</th>
-              <th className="px-3 py-3">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {LHP_ROWS.map((r) => (
-              <tr key={r.no} className="hover:bg-brand-soft/40">
-                <td className="px-3 py-3.5 font-mono font-bold text-ink">{r.no}</td>
-                <td className="px-3 py-3.5 font-mono text-brand">{r.stRef}</td>
-                <td className="px-3 py-3.5 font-semibold text-ink">{r.opd}</td>
-                <td className="px-3 py-3.5 text-muted">{r.irban}</td>
-                <td className="px-3 py-3.5 text-muted">{r.umur}</td>
-                <td className="px-3 py-3.5">
-                  <StatusBadge
-                    label={r.status}
-                    tone={r.status === "Selesai" ? "success" : r.status === "SP1 Eligible" ? "warning" : "info"}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+
+      <MockNotice show={result?.isMock} text="Data contoh. Backend tidak terjangkau." />
+      <ErrorNotice error={error} onRetry={() => refetch()} />
+
+      {sumber && !daftar ? (
+        <div className="ea-card p-6">
+          <SumberKosong pesan={sumber.pesan} />
+        </div>
+      ) : (
+        <div className="ea-card p-4 sm:p-5">
+          <form onSubmit={submit} className="mb-3 flex max-w-md gap-2">
+            <input
+              value={ketik}
+              onChange={(e) => setKetik(e.target.value)}
+              aria-label="Cari nomor LHP"
+              placeholder="Cari nomor LHP"
+              className="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm"
+            />
+            <BButton type="submit" variant="secondary">
+              Cari
+            </BButton>
+          </form>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-line text-xs font-semibold text-muted">
+                  <th className="px-3 py-3">Nomor LHP</th>
+                  <th className="px-3 py-3">OPD</th>
+                  <th className="px-3 py-3">Jenis</th>
+                  <th className="px-3 py-3">Diterima OPD</th>
+                  <th className="px-3 py-3 text-right">Temuan</th>
+                  <th className="px-3 py-3 text-right">Peringatan</th>
+                  <th className="px-3 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {!error && (daftar?.items.length ?? 0) === 0 && (
+                  <TableStateRow colSpan={7} loading={isPending} text="Tidak ada LHP." />
+                )}
+                {daftar?.items.map((l) => (
+                  <tr key={l.id}>
+                    <td className="px-3 py-3 font-medium tabular-nums">
+                      {l.nomor_lhp}
+                      <span className="block font-normal text-muted">
+                        {formatTanggalID(l.tanggal_lhp)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3">
+                      {l.nama_opd}
+                      <span className="block text-muted">{l.irban_nama}</span>
+                    </td>
+                    <td className="px-3 py-3">{l.jenis}</td>
+                    <td className="px-3 py-3 tabular-nums">{formatTanggalID(l.tanggal_diterima)}</td>
+                    <td className="px-3 py-3 text-right tabular-nums">{l.jumlah_temuan}</td>
+                    <td className="px-3 py-3 text-right tabular-nums">
+                      {l.jumlah_surat_peringatan}
+                    </td>
+                    <td className="px-3 py-3">
+                      <StatusBadge
+                        label={l.selesai ? "Selesai" : "Terbuka"}
+                        tone={l.selesai ? "success" : "warning"}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {daftar && halaman > 1 && (
+            <div className="mt-4 flex items-center justify-between gap-3 text-xs text-muted">
+              <span>
+                Halaman {page} dari {halaman}, {formatNumber(daftar.total)} LHP
+              </span>
+              <span className="flex gap-2">
+                <BButton
+                  size="sm"
+                  variant="secondary"
+                  disabled={page === 1}
+                  onClick={() => setPage(page - 1)}
+                >
+                  Sebelumnya
+                </BButton>
+                <BButton
+                  size="sm"
+                  variant="secondary"
+                  disabled={page >= halaman}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Berikutnya
+                </BButton>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

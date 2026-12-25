@@ -2,6 +2,7 @@ export type StatusSumber =
   | "terhubung"
   | "belum_dikonfigurasi"
   | "ditolak"
+  | "tidak_ditemukan"
   | "tidak_terjangkau"
   | "respons_tidak_valid";
 

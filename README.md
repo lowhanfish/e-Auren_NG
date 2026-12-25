@@ -42,3 +42,14 @@ e-Auren_NG/
 2. **e-Aurel** adalah sumber kebenaran untuk **PKPT, Agenda & Surat Tugas, Pengawasan Bulanan SPJ, Audit Awal AI, SIMPEL DESA, Pencegahan, dan JDIH**.
 3. **Besti-Konsel** adalah sumber kebenaran untuk **SKBT** dan menarik status temuan Inspektorat secara *read-only* dari **SIPATUH**.
 4. **Login terpusat** mengikuti standar **SIPATUH** (`egov` + `simpeg` + JWT `HttpOnly` cookie + CSRF); akun **Non-ASN** tetap diisolasi khusus untuk pengajuan SKBT di `Besti-Konsel`.
+
+## 🔗 Tautan ke Aplikasi Asli
+
+Portal hanya membaca data SIPATUH dan Besti-Konsel. Untuk menampilkan tombol ke aplikasi aslinya (menambah LHP, mengajukan SKBT, mendaftar akun non-ASN), isi di `frontend/.env.local`:
+
+```bash
+NEXT_PUBLIC_SIPATUH_URL=https://alamat-sipatuh
+NEXT_PUBLIC_BESTI_URL=https://alamat-besti-konsel
+```
+
+Status tiap modul ada di bagian akhir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

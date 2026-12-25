@@ -1,175 +1,142 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Lock, ShieldCheck, User } from "lucide-react";
-import { toast } from "sonner";
-import { useAuthStore } from "@/store/useAuthStore";
-import { ThemeSettingsButton } from "@/components/items/ThemeSettingsButton";
 import { BButton } from "@/components/items/UIPrimitives";
-import { API_BASE_URL } from "@/lib/api";
+import { PilihanContoh } from "@/components/layout/LayarOffline";
+import { ApiError } from "@/lib/api_error";
+import { useAuthStore } from "@/store/useAuthStore";
 import type { UserRole } from "@/types/global";
 
-const ROLE_OPTIONS: { value: UserRole; label: string; redirect: string }[] = [
-  { value: "SUPER_ADMIN", label: "Inspektur / Super Admin", redirect: "/eaurel/dashboard" },
-  { value: "ADMIN_IRBAN", label: "Admin Irban I", redirect: "/eaurel/dashboard" },
-  { value: "AUDITOR", label: "Auditor Ahli Muda", redirect: "/eaurel/audit-ai" },
-  { value: "BUPATI", label: "Bupati Konawe Selatan (Read-Only)", redirect: "/eaurel/dashboard" },
-  { value: "PEMOHON_ASN", label: "ASN Pemohon SKBT", redirect: "/besti-konsel/pengajuan" },
-];
+const inputCls =
+  "mt-1.5 h-11 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink sm:text-sm";
+
+function tujuan(role: UserRole): string {
+  const next = new URLSearchParams(window.location.search).get("next") ?? "";
+  // Hanya alamat di dalam portal, supaya tautan login tidak bisa mengarahkan ke situs lain
+  if (/^\/(eaurel|sipatuh|besti-konsel)\/[\w/-]*$/.test(next)) return next;
+  return role === "PEMOHON_ASN" ? "/besti-konsel/pengajuan" : "/eaurel/dashboard";
+}
 
 export default function LoginPage() {
   const router = useRouter();
-  const loginDemo = useAuthStore((s) => s.loginDemo);
-  const [username, setUsername] = useState("administrator");
-  const [password, setPassword] = useState("••••••••");
-  const [role, setRole] = useState<UserRole>("SUPER_ADMIN");
+  const queryClient = useQueryClient();
+  const masuk = useAuthStore((s) => s.masuk);
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [galat, setGalat] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [proses, setProses] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const id = username.trim() || "administrator";
-    const target = ROLE_OPTIONS.find((r) => r.value === role)?.redirect ?? "/eaurel/dashboard";
+    setProses(true);
+    setGalat(null);
+    setOffline(false);
     try {
-      const res = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ identifier: id, password }),
-      });
-      if (res.ok) {
-        const body = await res.json();
-        const backendRole = body?.data?.user?.role;
-        const mappedRole: UserRole =
-          backendRole === "superadmin"
-            ? "SUPER_ADMIN"
-            : backendRole === "admin_irban"
-              ? "ADMIN_IRBAN"
-              : backendRole === "auditor"
-                ? "AUDITOR"
-                : backendRole === "bupati"
-                  ? "BUPATI"
-                  : role;
-        loginDemo(mappedRole, body?.data?.user?.nama || id);
-        toast.success(`Berhasil masuk (${body?.data?.mode?.toUpperCase() ?? "SSO"})`);
-        router.push(target);
-        return;
-      }
-    } catch {
-      // Backend offline: fall through to frontend preview mode
+      const user = await masuk(identifier.trim(), password);
+      queryClient.clear();
+      router.push(tujuan(user.role));
+    } catch (err) {
+      setPassword("");
+      setProses(false);
+      if (err instanceof ApiError) setGalat(err.message);
+      else setOffline(true);
     }
-    loginDemo(role, id);
-    toast.success(`Masuk mode preview sebagai ${ROLE_OPTIONS.find((r) => r.value === role)?.label}`);
-    router.push(target);
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col">
-      <header className="border-b border-line bg-surface/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-muted hover:text-brand">
-            <ArrowLeft size={15} /> Kembali ke Portal e-Aurel
-          </Link>
-          <ThemeSettingsButton />
-        </div>
-      </header>
-
-      <main className="mx-auto grid flex-1 w-full max-w-5xl items-center gap-10 px-5 py-12 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-brand-soft px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand">
-            <ShieldCheck size={14} /> Single Sign-On · Standar SIPATUH
-          </div>
-          <h1 className="text-4xl font-black leading-[1.05] tracking-[-0.045em] sm:text-5xl">
-            Satu Akun EGOV.<br />
-            <span className="text-brand">Tiga Ekosistem.</span>
-          </h1>
-          <p className="max-w-md text-sm leading-relaxed text-muted">
-            Autentikasi terpusat menggunakan kredensial <strong>EGOV</strong> dan profil{" "}
-            <strong>SIMPEG</strong> Kabupaten Konawe Selatan. Hak akses diatur otomatis sesuai
-            peran pada <strong>e-Aurel</strong>, <strong>SIPATUH</strong>, dan{" "}
-            <strong>Besti-Konsel</strong>.
+    <div className="grid min-h-screen bg-surface text-ink lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <aside className="flex flex-col justify-between gap-10 bg-sidebar px-6 py-6 text-white sm:px-10 lg:py-10">
+        <Link href="/" className="flex items-center gap-3">
+          <Image
+            src="/images/konawe-selatan.png"
+            alt="Lambang Kabupaten Konawe Selatan"
+            width={36}
+            height={43}
+            className="h-10 w-auto"
+          />
+          <span className="text-sm leading-snug">
+            Inspektorat Daerah
+            <span className="block text-white/65">Kabupaten Konawe Selatan</span>
+          </span>
+        </Link>
+        <div className="hidden max-w-sm lg:block">
+          <p className="text-2xl font-semibold leading-snug">
+            Dari rencana pengawasan sampai temuan selesai ditindaklanjuti.
           </p>
-          <div className="flex items-center gap-3 pt-2">
-            <Image src="/images/konawe-selatan.png" alt="Pemkab Konsel" width={36} height={42} className="h-10 w-auto" />
-            <Image src="/images/inspektorat.png" alt="Inspektorat" width={36} height={42} className="h-10 w-auto" />
-            <div className="text-xs text-muted">
-              <strong className="block text-ink">Inspektorat Daerah</strong>
-              Kabupaten Konawe Selatan
-            </div>
-          </div>
+          <p className="mt-4 text-sm leading-relaxed text-white/75">
+            Gunakan akun EGOV Anda. Halaman yang terbuka mengikuti peran dan wilayah Irban yang
+            didaftarkan admin.
+          </p>
         </div>
+        <p className="hidden text-xs text-white/60 lg:block">
+          Kompleks Perkantoran Pemda Konawe Selatan, Andoolo
+        </p>
+      </aside>
 
-        <form onSubmit={handleSubmit} className="ea-card p-7 space-y-4">
-          <div>
-            <h2 className="text-xl font-extrabold tracking-tight">Masuk ke e-Aurel</h2>
-            <p className="mt-1 text-xs text-muted">
-              Mode preview frontend: pilih peran demo untuk melihat cakupan akses.
-            </p>
-          </div>
-
-          <div>
-            <label htmlFor="login-user" className="mb-1.5 block text-xs font-bold text-muted">
-              Username / NIP EGOV
-            </label>
-            <div className="relative">
-              <User size={15} className="pointer-events-none absolute left-3 top-3.5 text-muted" />
+      <main className="flex items-start px-6 py-10 sm:px-10 lg:items-center lg:px-20">
+        <div className="w-full max-w-sm">
+          <h1 className="text-2xl font-semibold tracking-tight">Masuk ke portal</h1>
+          <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+            {galat && (
+              <p
+                role="alert"
+                className="border-l-[3px] border-rose-500 bg-rose-500/10 px-3 py-2.5 text-sm"
+              >
+                {galat}
+              </p>
+            )}
+            <label className="block text-sm font-medium">
+              NIP atau username EGOV
               <input
-                id="login-user"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="h-11 w-full rounded-xl border border-line bg-canvas pl-9 pr-3 text-sm outline-none focus:border-brand"
+                name="username"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                className={inputCls}
                 required
               />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="login-pass" className="mb-1.5 block text-xs font-bold text-muted">
-              Kata Sandi
             </label>
-            <div className="relative">
-              <Lock size={15} className="pointer-events-none absolute left-3 top-3.5 text-muted" />
+            <label className="block text-sm font-medium">
+              Kata sandi
               <input
-                id="login-pass"
+                name="password"
                 type="password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-11 w-full rounded-xl border border-line bg-canvas pl-9 pr-3 text-sm outline-none focus:border-brand"
+                className={inputCls}
                 required
               />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="login-role" className="mb-1.5 block text-xs font-bold text-muted">
-              Simulasi Peran (Frontend Preview)
             </label>
-            <select
-              id="login-role"
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              className="h-11 w-full rounded-xl border border-line bg-canvas px-3 text-sm outline-none focus:border-brand"
-            >
-              {ROLE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+            <BButton type="submit" disabled={proses} className="h-11 w-full text-sm">
+              {proses ? "Memeriksa…" : "Masuk"}
+            </BButton>
+          </form>
 
-          <BButton type="submit" className="w-full h-11 text-sm">
-            Masuk dengan SSO EGOV
-          </BButton>
+          {offline && (
+            <div role="alert" className="mt-6 rounded-xl border border-line bg-canvas p-4">
+              <p className="mb-4 text-sm">
+                Server tidak terjangkau, jadi login belum bisa diproses. Sementara itu Anda bisa
+                melihat tampilan dengan data contoh.
+              </p>
+              <PilihanContoh onBuka={(role) => router.push(tujuan(role))} />
+            </div>
+          )}
 
-          <p className="border-t border-line pt-3 text-center text-[11.5px] text-muted">
-            Pemohon Non-ASN?{" "}
-            <Link href="/besti-konsel/register" className="font-bold text-brand hover:underline">
-              Daftar khusus Besti-Konsel
+          <p className="mt-8 text-sm text-muted">
+            Kepala desa atau pemohon non-ASN?{" "}
+            <Link href="/besti-konsel/register" className="font-medium text-brand hover:underline">
+              Daftar di Besti-Konsel
             </Link>
           </p>
-        </form>
+        </div>
       </main>
     </div>
   );

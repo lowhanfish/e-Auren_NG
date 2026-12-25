@@ -1,43 +1,54 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { AppShell, type NavGroup } from "@/components/layout/AppShell";
+import type { UserRole } from "@/types/global";
+
+const PELAKSANA: UserRole[] = ["SUPER_ADMIN", "ADMIN_IRBAN", "AUDITOR"];
 
 const SIPATUH_MENU: NavGroup[] = [
   {
-    title: "Utama",
+    title: "Ringkasan",
     items: [
-      { label: "Dashboard Irban", href: "/sipatuh/dashboard", desc: "KPI & grafik 3D wilayah kerja" },
-      { label: "Dashboard Pimpinan", href: "/sipatuh/dashboard-pimpinan", desc: "Ringkasan Inspektur & Bupati" },
+      { label: "Dasbor", href: "/sipatuh/dashboard" },
+      { label: "Laporan", href: "/sipatuh/laporan", contoh: true },
     ],
   },
   {
-    title: "Operasional Pengawasan",
+    title: "Hasil pengawasan",
     items: [
-      { label: "Dokumen LHP", href: "/sipatuh/lhp", desc: "Input LHP + tarik ref. ST e-Aurel" },
-      { label: "Temuan & Rekomendasi", href: "/sipatuh/temuan-rekomendasi", desc: "Kondisi, kriteria, sebab, akibat" },
-      { label: "Tindak Lanjut & Verifikasi", href: "/sipatuh/tindak-lanjut", desc: "Linimasa append-only & verifikasi" },
-      { label: "Surat Peringatan", href: "/sipatuh/surat-peringatan", desc: "SP1/SP2/SP3 & TTE BSrE" },
-      { label: "Laporan Pengawasan", href: "/sipatuh/laporan", desc: "Rekap & ekspor PDF/CSV" },
+      { label: "LHP", href: "/sipatuh/lhp", roles: PELAKSANA },
+      {
+        label: "Temuan dan rekomendasi",
+        href: "/sipatuh/temuan-rekomendasi",
+        roles: PELAKSANA,
+        contoh: true,
+      },
+      { label: "Tindak lanjut", href: "/sipatuh/tindak-lanjut", roles: PELAKSANA, contoh: true },
+      { label: "Surat peringatan", href: "/sipatuh/surat-peringatan", roles: PELAKSANA },
     ],
   },
   {
-    title: "Master & Administrasi",
+    title: "Pengaturan",
     items: [
-      { label: "Unit Kerja & Irban", href: "/sipatuh/unit-kerja", desc: "Mapping OPD SIMPEG ke 5 Irban" },
-      { label: "Master Data", href: "/sipatuh/master-data", desc: "Jenis periksa, status, template SP" },
-      { label: "Pengguna & Aktivasi", href: "/sipatuh/pengguna", desc: "Aktivasi EGOV & role Irban" },
+      {
+        label: "Unit kerja dan Irban",
+        href: "/sipatuh/unit-kerja",
+        roles: ["SUPER_ADMIN"],
+        contoh: true,
+      },
+      {
+        label: "Data master",
+        href: "/sipatuh/master-data",
+        roles: ["SUPER_ADMIN"],
+        contoh: true,
+      },
+      { label: "Pengguna", href: "/sipatuh/pengguna", roles: ["SUPER_ADMIN"], contoh: true },
     ],
   },
 ];
 
 export default function SipatuhAdminLayout({ children }: { children: ReactNode }) {
   return (
-    <AppShell
-      appName="SIPATUH"
-      appSubtitle="Pemantauan LHP & TLHP · 5 Irban"
-      groups={SIPATUH_MENU}
-    >
+    <AppShell appName="SIPATUH" groups={SIPATUH_MENU}>
       {children}
     </AppShell>
   );

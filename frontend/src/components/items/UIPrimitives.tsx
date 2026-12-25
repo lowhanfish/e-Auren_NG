@@ -17,10 +17,10 @@ export function BButton({
   ...props
 }: BButtonProps) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap";
+    "inline-flex items-center justify-center gap-2 font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap";
   const sizes = size === "sm" ? "h-8 px-3 text-xs rounded-lg" : "h-10 px-4 text-xs rounded-xl";
   const variants: Record<Variant, string> = {
-    primary: "bg-accent text-accent-ink hover:brightness-105",
+    primary: "bg-accent text-accent-ink hover:brightness-110",
     secondary: "border border-line bg-surface text-ink hover:border-brand hover:text-brand",
     danger: "bg-rose-600 text-white hover:bg-rose-700",
     ghost: "bg-transparent text-muted hover:text-ink hover:bg-brand-soft",
@@ -48,17 +48,20 @@ export function BModal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-2xl`}
       >
         <div className="mb-5 flex items-start justify-between gap-4 border-b border-line pb-4">
           <div>
-            <h3 className="text-lg font-extrabold tracking-tight text-ink">{title}</h3>
+            <h3 className="text-base font-semibold text-ink">{title}</h3>
             {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
           </div>
           <button
@@ -130,7 +133,7 @@ export function StatusBadge({
   };
   return (
     <span
-      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${tones[tone]}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded border px-2 py-px text-xs font-medium ${tones[tone]}`}
     >
       {label}
     </span>

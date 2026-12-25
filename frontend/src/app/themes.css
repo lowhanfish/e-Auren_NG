@@ -1,6 +1,31 @@
-/* e-Aurel Design Tokens — 6 Color Palettes x Light & Dark (Default: Dark + Silver) */
+/* Token warna. Bawaan: palet Inspektorat (biru dan emas dari lambang), mode terang. */
 
-:root,
+:root {
+  --info: #1f6fa8;
+  --mark: #dfa322;
+}
+[data-theme="dark"] {
+  --info: #7cc0ee;
+}
+[data-palette] {
+  --sidebar: var(--footer-bg);
+}
+
+[data-palette="inspektorat"][data-theme="light"] {
+  --canvas: #f3f5f7; --surface: #ffffff; --surface-elevated: #f8fafb; --ink: #15222f; --muted: #556472; --line: #d9e0e6;
+  --brand: #1b5583; --brand-strong: #123f63; --brand-soft: #e7eff5;
+  --accent: #1b5583; --accent-ink: #ffffff; --accent-hover: #123f63;
+  --header-bg: #ffffff; --footer-bg: #12283c;
+  --success: #1a7349; --warning: #9a5b00; --danger: #b3261e; color-scheme: light;
+}
+[data-palette="inspektorat"][data-theme="dark"] {
+  --canvas: #0f1820; --surface: #16222d; --surface-elevated: #1c2a37; --ink: #e8edf2; --muted: #9dacba; --line: #293846;
+  --brand: #86b7dd; --brand-strong: #abd0ed; --brand-soft: rgba(134, 183, 221, 0.13);
+  --accent: #86b7dd; --accent-ink: #0d1a26; --accent-hover: #abd0ed;
+  --header-bg: #16222d; --footer-bg: #0b1219;
+  --success: #5cc592; --warning: #e5b04c; --danger: #f28b82; color-scheme: dark;
+}
+
 [data-palette="silver"][data-theme="dark"] {
   --canvas: #0b0e14; --surface: #12161f; --surface-elevated: #1a202c; --ink: #f1f5f9; --muted: #94a3b8; --line: #232b38;
   --brand: #cbd5e1; --brand-strong: #e2e8f0; --brand-soft: rgba(203, 213, 225, 0.12);

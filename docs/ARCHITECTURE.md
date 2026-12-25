@@ -274,3 +274,19 @@ Alih-alih langsung membangun RAG yang kompleks di awal atau murni mengandalkan *
 4. **Tahap 4 — Modul Pencegahan, SIMPEL DESA & RAG**
    - Modul `simpel-desa` dan kelompok `pencegahan` (MCSP, SPI, UPG, SAKIP, Konsultasi, MR, SPIP, Logbook UKPBJ).
    - Aktivasi **RAG JDIH** & pola temuan historis dari SIPATUH.
+
+---
+
+## Status Pelaksanaan (25 Desember 2026)
+
+**Sudah tersambung ke backend:** login, pemulihan sesi, logout, hak akses per peran, PKPT, Agenda & ST, Pengawasan SPJ, Audit Awal, JDIH (internal dan publik di `/jdih`), Dasbor, Laporan Berkala, Analisis Temuan, dan Pengguna (`/eaurel/administrasi`). Di area SIPATUH: Dasbor, LHP, Surat Peringatan (baca saja). Di area Besti-Konsel: Dasbor dan verifikasi keaslian SKBT.
+
+**Masih contoh** (ditandai di menu dan di halamannya): SIMPEL DESA, Pencegahan, halaman SIPATUH dan Besti-Konsel lain yang bertanda `contoh: true` di berkas menu.
+
+**Belum dikerjakan:**
+
+- Login tunggal lintas aplikasi. SIPATUH dan Besti-Konsel masih punya sesi sendiri; perlu perubahan di kedua aplikasi itu.
+- `SIPATUH → Besti-Konsel` (cek bebas temuan) dan `e-Aurel → SIPATUH` (rujukan PKPT/ST). Kedua aplikasi belum memanggil API yang dimaksud.
+- `perencanaan-kebutuhan`, sub-modul Pencegahan, SIMPEL DESA, dan migrasi Alembic.
+
+**Aturan data contoh:** hanya dipakai saat server tidak terjangkau, selalu diberi label, dan tidak pernah menggantikan penolakan dari server. Login yang ditolak tidak membuka mode contoh.

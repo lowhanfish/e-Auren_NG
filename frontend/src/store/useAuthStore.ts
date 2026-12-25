@@ -1,90 +1,141 @@
 "use client";
 
 import { create } from "zustand";
-import type { UserProfile, UserRole } from "@/types/global";
+import { ApiError } from "@/lib/api_error";
+import { fetchSecure } from "@/lib/api_secure";
+import { API_BASE_URL } from "@/lib/api";
+import { namaIrban } from "@/constants/aplikasi";
+import type { ApiResponse, UserProfile, UserRole } from "@/types/global";
+
+/**
+ * memeriksa: sesi belum dicek. masuk: sesi backend sah. contoh: backend mati dan
+ * pengguna memilih melihat data contoh. keluar: tidak ada sesi. offline: backend mati.
+ */
+export type StatusSesi = "memeriksa" | "masuk" | "contoh" | "keluar" | "offline";
+
+interface BackendUser {
+  id: string;
+  username: string;
+  nama: string;
+  nip: string | null;
+  role: string;
+  irban_id: string | null;
+  jabatan: string | null;
+  unit_kerja: string | null;
+}
+
+const PERAN: Record<string, UserRole> = {
+  superadmin: "SUPER_ADMIN",
+  admin_irban: "ADMIN_IRBAN",
+  auditor: "AUDITOR",
+  bupati: "BUPATI",
+};
+const KUNCI_CONTOH = "eaurel_mode_contoh";
+
+function keProfil(u: BackendUser): UserProfile {
+  const role = PERAN[u.role];
+  if (!role) throw new ApiError("Peran akun Anda tidak dikenali oleh e-Aurel.", 403);
+  return {
+    id: u.id,
+    username: u.username,
+    nip: u.nip ?? undefined,
+    fullName: u.nama || u.username,
+    jabatan: u.jabatan ?? "",
+    unitKerja: u.unit_kerja ?? "",
+    role,
+    irbanId: u.irban_id,
+    irbanName: namaIrban(u.irban_id) || null,
+    source: "EGOV",
+  };
+}
+
+function profilContoh(role: UserRole): UserProfile {
+  const berwilayah = role === "ADMIN_IRBAN" || role === "AUDITOR";
+  return {
+    id: "contoh",
+    username: "contoh",
+    fullName: "Pengguna Contoh",
+    jabatan: "",
+    unitKerja: "",
+    role,
+    irbanId: berwilayah ? "irban-1" : null,
+    irbanName: berwilayah ? "Irban I" : null,
+    source: "EGOV",
+  };
+}
 
 interface AuthState {
   user: UserProfile | null;
-  isAuthenticated: boolean;
-  loginDemo: (role?: UserRole, username?: string) => void;
-  logout: () => void;
+  status: StatusSesi;
+  pulihkan: () => Promise<void>;
+  masuk: (identifier: string, password: string) => Promise<UserProfile>;
+  bukaContoh: (role: UserRole) => void;
+  sesiBerakhir: () => void;
+  keluar: () => Promise<void>;
 }
 
-const DEMO_USERS: Record<UserRole, UserProfile> = {
-  SUPER_ADMIN: {
-    id: "usr-001",
-    username: "administrator",
-    nip: "197805122005011002",
-    fullName: "Inspektur Daerah",
-    jabatan: "Inspektur Daerah Kab. Konawe Selatan",
-    unitKerja: "Inspektorat Daerah",
-    role: "SUPER_ADMIN",
-    source: "EGOV",
-  },
-  ADMIN_IRBAN: {
-    id: "usr-002",
-    username: "irban1.konsel",
-    nip: "198403192010011008",
-    fullName: "Andi Pratama, S.E., M.Si.",
-    jabatan: "Inspektur Pembantu Wilayah I",
-    unitKerja: "Inspektorat Daerah",
-    role: "ADMIN_IRBAN",
-    irbanId: "irban-1",
-    irbanName: "Irban I",
-    source: "EGOV",
-  },
-  AUDITOR: {
-    id: "usr-003",
-    username: "auditor.konsel",
-    nip: "199107222015032004",
-    fullName: "Siti Rahmawati, S.Ak.",
-    jabatan: "Auditor Ahli Muda",
-    unitKerja: "Inspektorat Daerah",
-    role: "AUDITOR",
-    irbanId: "irban-2",
-    irbanName: "Irban II",
-    source: "EGOV",
-  },
-  BUPATI: {
-    id: "usr-004",
-    username: "bupati.konsel",
-    fullName: "Irham Kalenggo, S.Sos., M.Si.",
-    jabatan: "Bupati Konawe Selatan",
-    unitKerja: "Pemerintah Kabupaten Konawe Selatan",
-    role: "BUPATI",
-    source: "EGOV",
-  },
-  PEMOHON_ASN: {
-    id: "usr-005",
-    username: "asn.pemohon",
-    nip: "198911102014021003",
-    fullName: "Budi Santoso, S.Sos.",
-    jabatan: "Analis Kebijakan Ahli Pertama",
-    unitKerja: "Dinas Komunikasi dan Informatika",
-    role: "PEMOHON_ASN",
-    source: "EGOV",
-  },
-  PEMOHON_NON_ASN: {
-    id: "usr-006",
-    username: "kades.andoolo",
-    fullName: "H. La Ode Jamal",
-    jabatan: "Kepala Desa",
-    unitKerja: "Pemerintah Desa Andoolo",
-    role: "PEMOHON_NON_ASN",
-    source: "LOCAL_BESTI",
-  },
-};
+export const useAuthStore = create<AuthState>((set, get) => ({
+  user: null,
+  status: "memeriksa",
 
-export const useAuthStore = create<AuthState>((set) => ({
-  // Start with SUPER_ADMIN demo session so direct dashboard previews work smoothly
-  user: DEMO_USERS.SUPER_ADMIN,
-  isAuthenticated: true,
-  loginDemo: (role = "SUPER_ADMIN", username) => {
-    const base = DEMO_USERS[role] ?? DEMO_USERS.SUPER_ADMIN;
-    set({
-      user: username ? { ...base, username } : base,
-      isAuthenticated: true,
-    });
+  pulihkan: async () => {
+    try {
+      const res = await fetchSecure<BackendUser>("/auth/me");
+      if (res.success) set({ user: keProfil(res.data), status: "masuk" });
+      else set({ user: null, status: "keluar" });
+    } catch (err) {
+      if (!(err instanceof TypeError)) {
+        set({ user: null, status: "keluar" });
+        return;
+      }
+      const role = sessionStorage.getItem(KUNCI_CONTOH) as UserRole | null;
+      if (role) set({ user: profilContoh(role), status: "contoh" });
+      else set({ user: null, status: "offline" });
+    }
   },
-  logout: () => set({ user: null, isAuthenticated: false }),
+
+  /** Melempar ApiError bila ditolak backend dan TypeError bila backend tidak terjangkau. */
+  masuk: async (identifier, password) => {
+    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ identifier, password }),
+    });
+    let body: ApiResponse<{ user: BackendUser }>;
+    try {
+      body = await res.json();
+    } catch {
+      throw new ApiError("Respons server tidak dapat dibaca.", res.status);
+    }
+    if (!res.ok) throw new ApiError(body.message || "Login ditolak oleh server.", res.status);
+    const user = keProfil(body.data.user);
+    sessionStorage.removeItem(KUNCI_CONTOH);
+    set({ user, status: "masuk" });
+    return user;
+  },
+
+  bukaContoh: (role) => {
+    sessionStorage.setItem(KUNCI_CONTOH, role);
+    set({ user: profilContoh(role), status: "contoh" });
+  },
+
+  sesiBerakhir: () => {
+    sessionStorage.removeItem(KUNCI_CONTOH);
+    set({ user: null, status: "keluar" });
+  },
+
+  /** Muat ulang penuh supaya data pengguna sebelumnya tidak tersisa di memori. */
+  keluar: async () => {
+    if (get().status === "masuk") {
+      const res = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new ApiError("Server gagal mengakhiri sesi.", res.status);
+    }
+    sessionStorage.removeItem(KUNCI_CONTOH);
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/login");
+  },
 }));

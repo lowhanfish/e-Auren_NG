@@ -15,8 +15,7 @@ export default function PencegahanPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Pencegahan &amp; Integritas</p>
-        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Instrumen Pencegahan Korupsi</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Instrumen Pencegahan Korupsi</h1>
         <p className="mt-1 text-xs text-muted">Seluruh modul pencegahan terintegrasi dalam satu ruang kerja Inspektorat.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

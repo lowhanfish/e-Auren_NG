@@ -15,10 +15,11 @@ export function useCreatePkpt() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: PkptInput) => createPkpt(input),
-    onSuccess: () => {
+    onSuccess: ({ isMock }) => {
       qc.invalidateQueries({ queryKey: KEY });
-      toast.success("Kegiatan PKPT berhasil ditambahkan");
+      toast.success(isMock ? "Ditambahkan ke data contoh" : "Kegiatan PKPT berhasil ditambahkan");
     },
+    onError: (err) => toast.error(err.message),
   });
 }
 
@@ -26,10 +27,11 @@ export function useUpdatePkpt() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: PkptInput }) => updatePkpt(id, input),
-    onSuccess: () => {
+    onSuccess: ({ isMock }) => {
       qc.invalidateQueries({ queryKey: KEY });
-      toast.success("Kegiatan PKPT berhasil diperbarui");
+      toast.success(isMock ? "Diperbarui di data contoh" : "Kegiatan PKPT berhasil diperbarui");
     },
+    onError: (err) => toast.error(err.message),
   });
 }
 
@@ -37,9 +39,10 @@ export function useDeletePkpt() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deletePkpt(id),
-    onSuccess: () => {
+    onSuccess: ({ isMock }) => {
       qc.invalidateQueries({ queryKey: KEY });
-      toast.success("Kegiatan PKPT berhasil dihapus");
+      toast.success(isMock ? "Dihapus dari data contoh" : "Kegiatan PKPT berhasil dihapus");
     },
+    onError: (err) => toast.error(err.message),
   });
 }

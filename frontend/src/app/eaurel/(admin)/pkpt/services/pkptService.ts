@@ -1,4 +1,4 @@
-import { fetchSecure } from "@/lib/api_secure";
+import { fetchWithFallback } from "@/lib/api_fallback";
 import type { PkptInput, PkptItem } from "../types";
 
 let MOCK_PKPT: PkptItem[] = [
@@ -108,62 +108,37 @@ let MOCK_PKPT: PkptItem[] = [
   },
 ];
 
-export async function listPkpt(): Promise<PkptItem[]> {
-  try {
-    const res = await fetchSecure<PkptItem[]>("/pkpt");
-    if (res.success && Array.isArray(res.data)) {
-      return res.data;
-    }
-  } catch {
-    // Fallback to local mock when backend server is not running
-  }
-  return [...MOCK_PKPT];
+export function listPkpt() {
+  return fetchWithFallback<PkptItem[]>("/pkpt?limit=200", undefined, () => [...MOCK_PKPT]);
 }
 
-export async function createPkpt(input: PkptInput): Promise<PkptItem> {
-  try {
-    const res = await fetchSecure<PkptItem>("/pkpt", {
-      method: "POST",
-      body: JSON.stringify(input),
-    });
-    if (res.success && res.data) {
-      return res.data;
-    }
-  } catch {
-    // Fallback to local mock when backend server is not running
-  }
-  const item: PkptItem = { ...input, id: `pkpt-${Date.now()}` };
-  MOCK_PKPT = [item, ...MOCK_PKPT];
-  return item;
+export function createPkpt(input: PkptInput) {
+  return fetchWithFallback<PkptItem>(
+    "/pkpt",
+    { method: "POST", body: JSON.stringify(input) },
+    () => {
+      const item: PkptItem = { ...input, id: `pkpt-${Date.now()}` };
+      MOCK_PKPT = [item, ...MOCK_PKPT];
+      return item;
+    },
+  );
 }
 
-export async function updatePkpt(id: string, input: PkptInput): Promise<PkptItem> {
-  try {
-    const res = await fetchSecure<PkptItem>(`/pkpt/${id}`, {
-      method: "PUT",
-      body: JSON.stringify(input),
-    });
-    if (res.success && res.data) {
-      return res.data;
-    }
-  } catch {
-    // Fallback to local mock when backend server is not running
-  }
-  const updated: PkptItem = { ...input, id };
-  MOCK_PKPT = MOCK_PKPT.map((p) => (p.id === id ? updated : p));
-  return updated;
+export function updatePkpt(id: string, input: PkptInput) {
+  return fetchWithFallback<PkptItem>(
+    `/pkpt/${id}`,
+    { method: "PUT", body: JSON.stringify(input) },
+    () => {
+      const updated: PkptItem = { ...input, id };
+      MOCK_PKPT = MOCK_PKPT.map((p) => (p.id === id ? updated : p));
+      return updated;
+    },
+  );
 }
 
-export async function deletePkpt(id: string): Promise<void> {
-  try {
-    const res = await fetchSecure<{ deleted: boolean }>(`/pkpt/${id}`, {
-      method: "DELETE",
-    });
-    if (res.success) {
-      return;
-    }
-  } catch {
-    // Fallback to local mock when backend server is not running
-  }
-  MOCK_PKPT = MOCK_PKPT.filter((p) => p.id !== id);
+export function deletePkpt(id: string) {
+  return fetchWithFallback<{ deleted: boolean }>(`/pkpt/${id}`, { method: "DELETE" }, () => {
+    MOCK_PKPT = MOCK_PKPT.filter((p) => p.id !== id);
+    return { deleted: true };
+  });
 }

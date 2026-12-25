@@ -177,7 +177,6 @@ export function AgendaStFormModal({ open, ...props }: Props) {
       open={open}
       onClose={props.onClose}
       title={props.initial ? "Ubah Surat Tugas" : "Tambah Surat Tugas"}
-      subtitle="Menjadi referensi read-only bagi SIPATUH"
       maxWidth="max-w-xl"
     >
       <AgendaStForm key={props.initial?.id ?? "new"} {...props} />
