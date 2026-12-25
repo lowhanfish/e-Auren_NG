@@ -1,0 +1,181 @@
+/* e-Aurel Landing Portal Styles — Sculptural 3D Typography & SIPATUH Document Scene */
+
+.ea-hero {
+  position: relative;
+  background: var(--hero-bg);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.ea-hero-title-wrap {
+  perspective: 1100px;
+}
+
+.ea-hero-h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--t3d-x, 3deg)) rotateY(var(--t3d-y, -3deg));
+  transition: transform 0.2s ease-out;
+}
+
+.ea-h3d-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  transform-style: preserve-3d;
+}
+
+.ea-h3d-num {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--brand);
+  transform: translateY(-0.55em) translateZ(18px);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 38%, transparent);
+  background: var(--pill-bg);
+}
+
+.ea-w-plan {
+  font-size: clamp(2.1rem, 3.8vw, 3.45rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: color-mix(in srgb, var(--ink) 86%, #ffffff 14%);
+  transform: translateZ(20px);
+  text-shadow:
+    -1px -1px 0 rgba(255, 255, 255, 0.7),
+    1px 1px 0 color-mix(in srgb, var(--ink) 40%, #cbd5e1 60%),
+    2px 2px 0 color-mix(in srgb, var(--ink) 50%, #94a3b8 50%),
+    3px 3px 0 color-mix(in srgb, var(--ink) 62%, #64748b 38%),
+    4px 4px 0 color-mix(in srgb, var(--ink) 74%, #334155 26%),
+    6px 10px 14px rgba(15, 23, 42, 0.16);
+}
+[data-theme="dark"] .ea-w-plan {
+  color: var(--ink);
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--ink) 66%, #000 34%),
+    0 2px 0 color-mix(in srgb, var(--ink) 56%, #000 44%),
+    0 3px 0 color-mix(in srgb, var(--ink) 46%, #000 54%),
+    0 4px 0 color-mix(in srgb, var(--ink) 36%, #000 64%),
+    0 10px 18px rgba(0, 0, 0, 0.28);
+}
+
+.ea-w-watch {
+  font-family: Georgia, "Times New Roman", Cambria, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(2.55rem, 4.7vw, 4.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  color: color-mix(in srgb, var(--brand) 88%, #ffffff 12%);
+  transform: translateZ(34px) rotate(-1deg);
+  text-shadow:
+    -1px -1px 0 rgba(255, 255, 255, 0.78),
+    1px 1px 0 color-mix(in srgb, var(--brand) 48%, #ffffff 52%),
+    2px 2px 0 color-mix(in srgb, var(--brand) 62%, #d1d5db 38%),
+    3px 3px 0 color-mix(in srgb, var(--brand) 78%, #1e293b 22%),
+    4px 4px 0 color-mix(in srgb, var(--brand) 72%, #000 28%),
+    5px 5px 0 color-mix(in srgb, var(--brand) 58%, #000 42%),
+    8px 13px 20px color-mix(in srgb, var(--brand) 26%, rgba(15, 23, 42, 0.14));
+}
+[data-theme="dark"] .ea-w-watch {
+  color: var(--brand);
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--brand) 78%, #000 22%),
+    0 2px 0 color-mix(in srgb, var(--brand) 68%, #000 32%),
+    0 3px 0 color-mix(in srgb, var(--brand) 58%, #000 42%),
+    0 4px 0 color-mix(in srgb, var(--brand) 48%, #000 52%),
+    0 5px 0 color-mix(in srgb, var(--brand) 38%, #000 62%),
+    0 14px 24px color-mix(in srgb, var(--brand) 30%, transparent);
+}
+
+.ea-w-done {
+  position: relative;
+  display: inline-block;
+  font-size: clamp(3.1rem, 5.9vw, 5.35rem);
+  font-weight: 900;
+  letter-spacing: -0.052em;
+  line-height: 0.96;
+  color: #ffffff;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--brand) 72%, var(--ink) 28%);
+  transform: translateZ(50px) rotate(-1.2deg);
+  text-shadow:
+    1px 1px 0 color-mix(in srgb, var(--brand) 58%, #fff 42%),
+    2px 2px 0 color-mix(in srgb, var(--brand) 78%, #fff 22%),
+    3px 3px 0 var(--brand),
+    4px 4px 0 color-mix(in srgb, var(--brand) 82%, #000 18%),
+    5px 5px 0 color-mix(in srgb, var(--brand) 72%, #000 28%),
+    6px 6px 0 color-mix(in srgb, var(--brand) 62%, #000 38%),
+    7px 7px 0 color-mix(in srgb, var(--brand) 52%, #000 48%),
+    11px 16px 26px color-mix(in srgb, var(--brand) 32%, rgba(15, 23, 42, 0.22));
+}
+[data-theme="dark"] .ea-w-done {
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--brand) 82%, #fff 18%),
+    0 2px 0 color-mix(in srgb, var(--brand) 74%, #000 26%),
+    0 3px 0 color-mix(in srgb, var(--brand) 66%, #000 34%),
+    0 4px 0 color-mix(in srgb, var(--brand) 58%, #000 42%),
+    0 5px 0 color-mix(in srgb, var(--brand) 50%, #000 50%),
+    0 6px 0 color-mix(in srgb, var(--brand) 42%, #000 58%),
+    0 7px 0 color-mix(in srgb, var(--brand) 34%, #000 66%),
+    0 16px 30px color-mix(in srgb, var(--brand) 32%, rgba(0, 0, 0, 0.28));
+}
+.ea-w-done::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: -9px;
+  width: 96%;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--brand), var(--accent));
+  background-size: 200% 100%;
+  animation: eaBarShimmer 4.5s ease-in-out infinite;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--brand) 55%, #000 45%), 0 10px 18px rgba(0, 0, 0, 0.22);
+}
+
+@keyframes eaBarShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes eaFloatScene {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.ea-scene-world {
+  animation: eaFloatScene 7s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+.ea-doc-back {
+  background: linear-gradient(140deg, #2a3949, #111c28);
+  border: 1px solid rgba(218, 189, 130, 0.34);
+  transform: translateZ(-26px) rotateY(-18deg) rotateX(8deg) rotateZ(-8deg) translate(28px, -18px);
+}
+.ea-doc-mid {
+  background: linear-gradient(140deg, #3c4d5e, #1a2736);
+  border: 1px solid rgba(218, 189, 130, 0.38);
+  transform: translateZ(-12px) rotateY(-18deg) rotateX(8deg) rotateZ(-4deg) translate(14px, -9px);
+}
+.ea-doc-front {
+  color: var(--doc-ink);
+  background: var(--doc-bg);
+  border: 1px solid #fff8e8;
+  box-shadow: 2px 2px #d9c69f, 5px 7px 0 #8a7b63, 20px 28px 44px rgba(0, 0, 0, 0.22);
+  transform: translateZ(14px) rotateY(-18deg) rotateX(8deg) rotateZ(-6deg);
+}
+.ea-doc-shield {
+  background: var(--shield-bg);
+  border: 2px solid var(--shield-border);
+  box-shadow: 5px 7px 0 var(--shield-edge), 14px 20px 28px rgba(0, 0, 0, 0.3);
+  transform: translateZ(56px) rotateY(-14deg) rotateZ(7deg);
+  color: var(--shield-ink);
+}
