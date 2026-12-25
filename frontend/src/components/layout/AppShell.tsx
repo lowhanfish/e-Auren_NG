@@ -137,7 +137,7 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.title)}
-                  className="mb-1 flex w-full items-center justify-between px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-brand hover:opacity-80 cursor-pointer"
+                  className="mb-1 flex w-full items-center justify-between px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted hover:text-ink cursor-pointer"
                 >
                   <span>{group.title}</span>
                   {isClosed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
@@ -153,15 +153,23 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
                             onClick={() => setSidebarOpen(false)}
                             className={`block rounded-xl border px-3 py-2 transition-all ${
                               active
-                                ? "border-brand/40 bg-brand-soft text-brand shadow-[inset_3px_0_0_var(--brand)]"
-                                : "border-transparent text-muted hover:border-line hover:bg-canvas hover:text-ink"
+                                ? "border-brand/35 bg-brand-soft text-ink shadow-[inset_3px_0_0_var(--brand)]"
+                                : "border-transparent text-ink/85 hover:border-line hover:bg-canvas hover:text-ink"
                             }`}
                           >
-                            <span className="block text-[12.5px] font-bold leading-snug">
+                            <span
+                              className={`block text-[12.5px] leading-snug ${
+                                active ? "font-bold text-ink" : "font-semibold text-ink/90"
+                              }`}
+                            >
                               {item.label}
                             </span>
                             {item.desc && (
-                              <span className="block truncate text-[10.5px] opacity-75">
+                              <span
+                                className={`block truncate text-[10.5px] ${
+                                  active ? "text-ink/70" : "text-muted"
+                                }`}
+                              >
                                 {item.desc}
                               </span>
                             )}
