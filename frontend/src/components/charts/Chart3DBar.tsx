@@ -22,7 +22,8 @@ export function Chart3DBar({
   height?: number;
 }) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const maxVal = Math.max(...data.map((d) => d.value), 1);
+  // Kelipatan 4 supaya keempat garis skala jatuh di bilangan bulat yang berbeda
+  const maxVal = Math.ceil(Math.max(...data.map((d) => d.value), 1) / 4) * 4;
 
   const svgW = 540;
   const svgH = height;

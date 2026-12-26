@@ -53,9 +53,22 @@ export function StatusTlhpDonut({ data }: { data: SipatuhSummary }) {
   if (data.metrics.total_rekomendasi === 0) {
     return <SumberKosong pesan={`Belum ada rekomendasi di SIPATUH untuk tahun ${data.tahun}.`} />;
   }
+  // Status yang tidak dipakai dilewati, dan ekor daftar digabung supaya grafik tetap terbaca
+  const terpakai = data.status_breakdown
+    .filter((s) => s.count > 0)
+    .sort((a, b) => b.count - a.count);
+  const ekor = terpakai.length > 6 ? terpakai.slice(5) : [];
+  const status = terpakai.slice(0, terpakai.length - ekor.length);
+  if (ekor.length > 0) {
+    status.push({
+      nama: "Status lain",
+      kategori: "",
+      count: ekor.reduce((n, s) => n + s.count, 0),
+    });
+  }
   return (
     <Chart3DDonut
-      slices={data.status_breakdown.map((s) => ({
+      slices={status.map((s) => ({
         label: s.nama,
         value: s.count,
         color: WARNA_STATUS[s.nama] ?? (s.kategori === "SELESAI" ? "#0ea5e9" : "#a855f7"),
@@ -66,28 +79,18 @@ export function StatusTlhpDonut({ data }: { data: SipatuhSummary }) {
   );
 }
 
-export function Metric({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="ea-card p-4">
-      <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-black text-ink">{value}</p>
-      {sub && <p className="mt-1 text-[11px] text-muted">{sub}</p>}
-    </div>
-  );
-}
-
 export function TabelOpd({ data }: { data: SipatuhSummary }) {
   const opd = [...data.opd_breakdown].sort((a, b) => b.total_temuan - a.total_temuan);
   return (
     <table className="w-full min-w-[720px] border-collapse text-left text-xs">
       <thead>
-        <tr className="border-b border-line text-[10.5px] font-extrabold uppercase tracking-wider text-muted">
-          <th className="px-3 py-3">OPD</th>
-          <th className="px-3 py-3 text-right">Temuan</th>
-          <th className="px-3 py-3 text-right">Rekomendasi</th>
-          <th className="px-3 py-3 text-right">Belum Selesai</th>
-          <th className="px-3 py-3 text-right">Tuntas</th>
-          <th className="px-3 py-3 text-right">Sisa Nilai</th>
+        <tr>
+          <th>OPD</th>
+          <th className="text-right">Temuan</th>
+          <th className="text-right">Rekomendasi</th>
+          <th className="text-right">Belum Selesai</th>
+          <th className="text-right">Tuntas</th>
+          <th className="text-right">Sisa Nilai</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-line">
@@ -95,24 +98,24 @@ export function TabelOpd({ data }: { data: SipatuhSummary }) {
           <TableStateRow colSpan={6} loading={false} text="Belum ada LHP tahun ini." />
         )}
         {opd.map((o) => (
-          <tr key={`${o.nama_opd}-${o.irban_nama}`} className="hover:bg-brand-soft/40">
-            <td className="px-3 py-3.5">
+          <tr key={`${o.nama_opd}-${o.irban_nama}`}>
+            <td>
               <p className="font-bold text-ink">{o.nama_opd}</p>
               <p className="mt-0.5 text-muted">{o.irban_nama}</p>
             </td>
-            <td className="px-3 py-3.5 text-right font-mono">
+            <td className="text-right font-mono">
               {formatNumber(o.total_temuan)}
             </td>
-            <td className="px-3 py-3.5 text-right font-mono">
+            <td className="text-right font-mono">
               {formatNumber(o.total_rekomendasi)}
             </td>
-            <td className="px-3 py-3.5 text-right font-mono">
+            <td className="text-right font-mono">
               {formatNumber(o.belum_selesai)}
             </td>
-            <td className="px-3 py-3.5 text-right font-mono">
+            <td className="text-right font-mono">
               {formatNumber(o.persen_selesai)}%
             </td>
-            <td className="px-3 py-3.5 text-right font-mono">
+            <td className="text-right font-mono">
               {formatRupiah(o.sisa_rekomendasi)}
             </td>
           </tr>

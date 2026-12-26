@@ -8,7 +8,7 @@ export default function EAurelAdminLayout({ children }: { children: ReactNode })
   return (
     <AppShell
       appName="e-Aurel"
-      appSubtitle="e-Audit & Pencegahan · Konsel"
+      appSubtitle="Inspektorat Konawe Selatan"
       groups={EAUREL_MENU}
     >
       {children}

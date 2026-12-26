@@ -67,6 +67,7 @@ export interface RingkasanPkpt {
 export interface DashboardSummary {
   tahun: number;
   pkpt: RingkasanPkpt;
+  tren_pkpt: { bulan: number; persen: number }[];
   draft_ai: number;
   penyerapan_spj: { periode: string; pagu: number; realisasi: number; persen: number }[];
   aktivitas: { id: string; judul: string; sumber: string; waktu: string; status: string }[];
@@ -74,16 +75,24 @@ export interface DashboardSummary {
   besti: Sumber<BestiStats>;
 }
 
+export type StatusLaporan = "Draf" | "Siap Kirim" | "Disampaikan";
+
+export interface TriwulanItem {
+  triwulan: number;
+  surat_tugas: number;
+  spj: number;
+  pagu: number;
+  realisasi: number;
+  status: StatusLaporan;
+  disampaikan_pada: string | null;
+  disampaikan_oleh: string | null;
+  berubah: boolean;
+}
+
 export interface LaporanBerkalaSummary {
   tahun: number;
   pkpt: RingkasanPkpt;
-  triwulan: {
-    triwulan: number;
-    surat_tugas: number;
-    spj: number;
-    pagu: number;
-    realisasi: number;
-  }[];
+  triwulan: TriwulanItem[];
   sipatuh: Sumber<SipatuhSummary>;
   besti: Sumber<BestiStats>;
 }

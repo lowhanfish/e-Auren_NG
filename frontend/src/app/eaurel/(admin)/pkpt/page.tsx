@@ -1,17 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  CalendarClock,
+  ClipboardList,
+  Pencil,
+  Plus,
+  Trash2,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { BButton, ConfirmDeleteModal, StatusBadge } from "@/components/items/UIPrimitives";
 import { ErrorNotice, MockNotice, TableStateRow } from "@/components/items/DataNotice";
+import { CariInput } from "@/components/items/CariInput";
+import { inputCls } from "@/components/items/FormField";
+import { Metric } from "@/components/items/Metric";
 import { useAuthStore } from "@/store/useAuthStore";
 import { formatNumber, formatRupiah, formatShortRupiah } from "@/utilities/format";
 import { useCreatePkpt, useDeletePkpt, usePkptList, useUpdatePkpt } from "./hooks/usePkpt";
 import { PkptFormModal } from "./components/PkptFormModal";
+import { PilihTahun, TAHUN_INI } from "../_tahunan/tahunan";
 import type { PkptItem } from "./types";
 
 export default function PkptPage() {
-  const { data: result, isPending, error, refetch } = usePkptList();
+  const [tahun, setTahun] = useState(TAHUN_INI);
+  const { data: result, isPending, error, refetch } = usePkptList(tahun);
   const items = result?.data ?? [];
   const role = useAuthStore((s) => s.user?.role);
   const canManage = role === "SUPER_ADMIN" || role === "ADMIN_IRBAN";
@@ -45,71 +58,57 @@ export default function PkptPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
+          <p className="ea-eyebrow">
             Rencana &amp; Laporan
           </p>
-          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">
-            PKPT Berbasis Risiko 2026
+          <h1 className="mt-1 ea-judul">
+            PKPT Berbasis Risiko {tahun}
           </h1>
           <p className="mt-1 text-xs text-muted">
-            Sumber awal: Lampiran II Keputusan Bupati Konawe Selatan No. 700.1/549/2026
+            {tahun === 2026
+              ? "Sumber awal: Lampiran II Keputusan Bupati Konawe Selatan No. 700.1/549/2026"
+              : "Rencana kegiatan pengawasan setahun beserta realisasinya."}
           </p>
         </div>
-{canManage && (        <BButton
+        <div className="flex items-center gap-2">
+          <PilihTahun value={tahun} onChange={setTahun} />
+          {canManage && (
+<BButton
           onClick={() => {
             setEditing(null);
             setModalOpen(true);
           }}
         >
           <Plus size={15} /> Tambah Kegiatan
-        </BButton>)}
+        </BButton>
+          )}
+        </div>
       </div>
 
       <MockNotice show={result?.isMock} />
       <ErrorNotice error={error} onRetry={() => refetch()} />
 
-      {/* Summary Bar */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="ea-card p-4">
-          <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">Kegiatan</p>
-          <p className="mt-1 text-2xl font-black text-ink">{items.length}</p>
-        </div>
-        <div className="ea-card p-4">
-          <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">
-            Total Anggaran (DPA)
-          </p>
-          <p className="mt-1 text-2xl font-black text-brand">{formatShortRupiah(totalAnggaran)}</p>
-        </div>
-        <div className="ea-card p-4">
-          <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">
-            Hari-Orang (HOK)
-          </p>
-          <p className="mt-1 text-2xl font-black text-ink">{formatNumber(totalHok)}</p>
-        </div>
-        <div className="ea-card p-4">
-          <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted">
-            Rata-rata Realisasi
-          </p>
-          <p className="mt-1 text-2xl font-black text-ink">{avgReal}%</p>
-        </div>
+        <Metric label="Kegiatan" icon={ClipboardList} value={formatNumber(items.length)} />
+        <Metric label="Total Anggaran (DPA)" icon={Wallet} nada="kuning" value={formatShortRupiah(totalAnggaran)} />
+        <Metric label="Hari-Orang (HOK)" icon={CalendarClock} nada="merah" value={formatNumber(totalHok)} />
+        <Metric label="Rata-rata Realisasi" icon={TrendingUp} nada="hijau" value={`${avgReal}%`} />
       </div>
 
-      {/* Filter Toolbar */}
       <div className="ea-card p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="relative w-full max-w-xs">
-            <Search size={14} className="pointer-events-none absolute left-3 top-3 text-muted" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari kegiatan, objek, Irban..."
-              className="h-9.5 w-full rounded-xl border border-line bg-canvas pl-8 pr-3 text-xs text-ink outline-none focus:border-brand"
-            />
-          </div>
+          <CariInput
+            className="sm:max-w-sm"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Cari kegiatan"
+            placeholder="Cari kegiatan, objek, Irban..."
+          />
           <select
+            aria-label="Saring jenis"
             value={jenis}
             onChange={(e) => setJenis(e.target.value)}
-            className="h-9.5 rounded-xl border border-line bg-canvas px-3 text-xs font-semibold text-ink outline-none focus:border-brand"
+            className={`${inputCls} sm:!w-52`}
           >
             <option value="Semua">Semua Jenis</option>
             <option value="Audit Kinerja">Audit Kinerja</option>
@@ -122,19 +121,19 @@ export default function PkptPage() {
           </select>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="ea-tabel-penuh">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line text-[10.5px] font-extrabold uppercase tracking-wider text-muted">
-                <th className="px-3 py-3">Kegiatan</th>
-                <th className="px-3 py-3">Jenis</th>
-                <th className="px-3 py-3">Objek</th>
-                <th className="px-3 py-3">Jadwal</th>
-                <th className="px-3 py-3 text-right">HOK</th>
-                <th className="px-3 py-3 text-right">Anggaran</th>
-                <th className="px-3 py-3">Risiko</th>
-                <th className="px-3 py-3">Status</th>
-                {canManage && <th className="px-3 py-3 text-right">Aksi</th>}
+              <tr>
+                <th>Kegiatan</th>
+                <th>Jenis</th>
+                <th>Objek</th>
+                <th>Jadwal</th>
+                <th className="text-right">HOK</th>
+                <th className="text-right">Anggaran</th>
+                <th>Risiko</th>
+                <th>Status</th>
+                {canManage && <th className="text-right">Aksi</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -146,14 +145,14 @@ export default function PkptPage() {
                 />
               )}
               {filtered.map((item) => (
-                <tr key={item.id} className="hover:bg-brand-soft/40 transition-colors">
-                  <td className="px-3 py-3.5 font-bold text-ink">{item.kegiatan}</td>
-                  <td className="px-3 py-3.5 text-muted">{item.jenis}</td>
-                  <td className="px-3 py-3.5 text-muted">{item.objek}</td>
-                  <td className="px-3 py-3.5 text-muted">{item.jadwal}</td>
-                  <td className="px-3 py-3.5 text-right font-mono">{item.hariOrang}</td>
-                  <td className="px-3 py-3.5 text-right font-mono">{formatRupiah(item.anggaran)}</td>
-                  <td className="px-3 py-3.5">
+                <tr key={item.id}>
+                  <td className="font-bold text-ink">{item.kegiatan}</td>
+                  <td className="text-muted">{item.jenis}</td>
+                  <td className="text-muted">{item.objek}</td>
+                  <td className="text-muted">{item.jadwal}</td>
+                  <td className="text-right font-mono">{item.hariOrang}</td>
+                  <td className="text-right font-mono">{formatRupiah(item.anggaran)}</td>
+                  <td>
                     <StatusBadge
                       label={item.risiko}
                       tone={
@@ -165,7 +164,7 @@ export default function PkptPage() {
                       }
                     />
                   </td>
-                  <td className="px-3 py-3.5">
+                  <td>
                     <StatusBadge
                       label={`${item.status} · ${item.realisasi}%`}
                       tone={
@@ -179,10 +178,10 @@ export default function PkptPage() {
                       }
                     />
                   </td>
-                  {canManage && (<td className="px-3 py-3.5 text-right">
-                    <div className="inline-flex gap-1">
+                  {canManage && (<td className="text-right">
+                    <div className="inline-flex gap-1.5">
                       <BButton
-                        variant="ghost"
+                        variant="secondary"
                         size="sm"
                         aria-label={`Ubah ${item.kegiatan}`}
                         onClick={() => {
@@ -190,16 +189,15 @@ export default function PkptPage() {
                           setModalOpen(true);
                         }}
                       >
-                        <Pencil size={13} />
+                        <Pencil size={13} /> Ubah
                       </BButton>
                       <BButton
-                        variant="ghost"
+                        variant="hapus"
                         size="sm"
                         aria-label={`Hapus ${item.kegiatan}`}
-                        className="hover:text-rose-500"
                         onClick={() => setDeleting(item)}
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={13} /> Hapus
                       </BButton>
                     </div>
                   </td>)}
@@ -212,6 +210,7 @@ export default function PkptPage() {
 
       <PkptFormModal
         open={modalOpen}
+        tahun={tahun}
         onClose={() => {
           setModalOpen(false);
           setEditing(null);

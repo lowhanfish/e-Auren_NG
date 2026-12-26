@@ -33,7 +33,7 @@ export default function JdihPublikPage() {
 
   return (
     <HalamanPublik lebar="max-w-4xl">
-        <h1 className="text-2xl font-black tracking-[-0.04em]">Peraturan pengawasan</h1>
+        <h1 className="ea-judul">Peraturan pengawasan</h1>
         <p className="mt-2 text-muted">Dasar hukum yang dipakai Inspektorat Daerah.</p>
         <input
           type="search"

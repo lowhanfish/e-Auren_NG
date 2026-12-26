@@ -1,8 +1,10 @@
 "use client";
 
+import { Banknote, FileText, ListChecks, ShieldAlert } from "lucide-react";
 import { ErrorNotice, MockNotice } from "@/components/items/DataNotice";
 import { formatNumber, formatShortRupiah } from "@/utilities/format";
-import { Metric, StatusTlhpDonut, SumberBadge, SumberKosong, TabelOpd } from "../_ringkasan/components";
+import { Metric } from "@/components/items/Metric";
+import { StatusTlhpDonut, SumberBadge, SumberKosong, TabelOpd } from "../_ringkasan/components";
 import { useAnalisisTemuan } from "../_ringkasan/useRingkasan";
 
 export default function AnalisisTemuanPage() {
@@ -14,10 +16,10 @@ export default function AnalisisTemuanPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
+          <p className="ea-eyebrow">
             Integrasi Read-Only
           </p>
-          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+          <h1 className="mt-1 ea-judul">
             Analisis Pola Temuan{result && ` · ${result.data.tahun}`}
           </h1>
           <p className="mt-1 text-xs text-muted">
@@ -43,19 +45,19 @@ export default function AnalisisTemuanPage() {
       {data && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Metric label="LHP" value={formatNumber(data.metrics.total_lhp)} />
-            <Metric label="Temuan" value={formatNumber(data.metrics.total_temuan)} />
-            <Metric label="Rekomendasi" value={formatNumber(data.metrics.total_rekomendasi)} />
-            <Metric label="Nilai Temuan" value={formatShortRupiah(data.metrics.total_nilai_temuan)} />
+            <Metric label="LHP" icon={FileText} value={formatNumber(data.metrics.total_lhp)} />
+            <Metric label="Temuan" icon={ShieldAlert} nada="kuning" value={formatNumber(data.metrics.total_temuan)} />
+            <Metric label="Rekomendasi" icon={ListChecks} nada="hijau" value={formatNumber(data.metrics.total_rekomendasi)} />
+            <Metric label="Nilai Temuan" icon={Banknote} nada="merah" value={formatShortRupiah(data.metrics.total_nilai_temuan)} />
           </div>
 
           <section className="ea-card p-6">
-            <h2 className="mb-4 text-lg font-extrabold tracking-tight">Status Rekomendasi</h2>
+            <h2 className="mb-4 ea-bagian">Status Rekomendasi</h2>
             <StatusTlhpDonut data={data} />
           </section>
 
-          <section className="ea-card overflow-x-auto p-4">
-            <h2 className="mb-3 px-3 pt-2 text-lg font-extrabold tracking-tight">
+          <section className="ea-card overflow-x-auto">
+            <h2 className="px-3.5 py-4 ea-bagian">
               OPD dengan Temuan Terbanyak
             </h2>
             <TabelOpd data={data} />

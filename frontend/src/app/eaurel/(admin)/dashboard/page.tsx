@@ -3,14 +3,18 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
+  Building2,
   CalendarClock,
-  CheckCircle2,
+  CircleCheck,
   ClipboardList,
+  FileCheck2,
   Sparkles,
+  Timer,
   Wallet,
 } from "lucide-react";
-import { KpiMetricCard } from "./components/KpiMetricCard";
-import { Metric, StatusTlhpDonut, SumberBadge, SumberKosong } from "../_ringkasan/components";
+import { Metric } from "@/components/items/Metric";
+import { StatusTlhpDonut, SumberBadge, SumberKosong } from "../_ringkasan/components";
 import { useDashboard } from "../_ringkasan/useRingkasan";
 import { Chart3DBar } from "@/components/charts/Chart3DBar";
 import { Chart3DArea } from "@/components/charts/Chart3DArea";
@@ -28,6 +32,9 @@ const TONE: Record<string, "success" | "info" | "danger" | "warning"> = {
   DITOLAK_AUDITOR: "danger",
   PERLU_KLARIFIKASI: "warning",
 };
+
+const namaBulan = (tahun: number, bulan: number) =>
+  new Intl.DateTimeFormat("id-ID", { month: "short" }).format(new Date(tahun, bulan - 1, 1));
 
 export default function EAurelDashboardPage() {
   const { data: result, error, refetch } = useDashboard();
@@ -51,10 +58,10 @@ export default function EAurelDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
+          <p className="ea-eyebrow">
             Dashboard Pengawasan Terpadu · {data.tahun}
           </p>
-          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em] sm:text-3xl">
+          <h1 className="mt-1 ea-judul">
             Selamat datang, {user?.fullName ?? "Administrator"}
           </h1>
           <p className="mt-1 text-xs text-muted">
@@ -66,15 +73,15 @@ export default function EAurelDashboardPage() {
 {user?.role !== "BUPATI" && (        <div className="flex flex-wrap gap-2">
           <Link
             href="/eaurel/pkpt"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-xs font-bold text-ink hover:border-brand hover:text-brand"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-xs font-semibold text-ink hover:border-brand hover:text-brand"
           >
             Kelola PKPT
           </Link>
           <Link
             href="/eaurel/audit-ai"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-bold text-accent-ink hover:brightness-105"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-accent px-4 text-xs font-semibold text-accent-ink hover:brightness-105"
           >
-            <Sparkles size={14} /> Audit Awal Gemini
+            <Sparkles size={14} /> AI Audit
           </Link>
         </div>
 )}
@@ -86,28 +93,30 @@ export default function EAurelDashboardPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiMetricCard
+        <Metric
           label="Kegiatan PKPT"
-          value={formatNumber(pkpt.total)}
-          sub={`Tahun ${data.tahun}`}
           icon={ClipboardList}
-          trend={`${pkpt.per_jenis.length} jenis pengawasan`}
+          value={formatNumber(pkpt.total)}
+          sub={`${pkpt.per_jenis.length} jenis pengawasan tahun ${data.tahun}`}
         />
-        <KpiMetricCard
+        <Metric
           label="Total Anggaran (DPA)"
-          value={formatShortRupiah(pkpt.anggaran)}
-          sub={`Alokasi pengawasan tahun ${data.tahun}`}
           icon={Wallet}
-          trend={`Rata-rata realisasi ${formatNumber(pkpt.rata_realisasi)}%`}
+          nada="kuning"
+          value={formatShortRupiah(pkpt.anggaran)}
+          sub={`Rata-rata realisasi ${formatNumber(pkpt.rata_realisasi)}%`}
         />
-        <KpiMetricCard
+        <Metric
           label="Hari-Orang (HOK)"
+          icon={CalendarClock}
+          nada="merah"
           value={formatNumber(pkpt.hari_orang)}
           sub="Total seluruh kegiatan PKPT"
-          icon={CalendarClock}
         />
-        <KpiMetricCard
+        <Metric
           label="TLHP Tuntas (SIPATUH)"
+          icon={CircleCheck}
+          nada="hijau"
           value={
             sipatuh.data ? `${formatNumber(sipatuh.data.metrics.persentase_selesai)}%` : "–"
           }
@@ -116,8 +125,6 @@ export default function EAurelDashboardPage() {
               ? `${formatNumber(sipatuh.data.metrics.rekomendasi_selesai)} dari ${formatNumber(sipatuh.data.metrics.total_rekomendasi)} rekomendasi`
               : sipatuh.pesan
           }
-          icon={CheckCircle2}
-          trend={`${formatNumber(data.draft_ai)} draft analisis AI menunggu reviu`}
         />
       </div>
 
@@ -125,10 +132,10 @@ export default function EAurelDashboardPage() {
         <section className="ea-card p-6">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-brand">
+              <p className="ea-eyebrow">
                 Grafik 3D · Distribusi PKPT
               </p>
-              <h2 className="mt-0.5 text-lg font-extrabold tracking-tight">
+              <h2 className="mt-0.5 ea-bagian">
                 Sebaran Kegiatan Berdasarkan Jenis Pengawasan
               </h2>
             </div>
@@ -151,10 +158,10 @@ export default function EAurelDashboardPage() {
         <section className="ea-card p-6">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-brand">
+              <p className="ea-eyebrow">
                 Grafik 3D · Integrasi SIPATUH
               </p>
-              <h2 className="mt-0.5 text-lg font-extrabold tracking-tight">
+              <h2 className="mt-0.5 ea-bagian">
                 Status Tindak Lanjut Rekomendasi
               </h2>
             </div>
@@ -168,22 +175,41 @@ export default function EAurelDashboardPage() {
         </section>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid gap-5 xl:grid-cols-2">
         <section className="ea-card p-6">
           <div className="mb-4">
-            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-brand">
+            <p className="ea-eyebrow">
+              Pelaksanaan PKPT {data.tahun}
+            </p>
+            <h2 className="mt-0.5 ea-bagian">
+              Rata-rata Realisasi per Bulan
+            </h2>
+          </div>
+          {data.tren_pkpt.length > 0 ? (
+            <Chart3DArea
+              points={data.tren_pkpt.map((t) => ({
+                label: namaBulan(data.tahun, t.bulan),
+                value: t.persen,
+              }))}
+            />
+          ) : (
+            <SumberKosong pesan="Tren mulai tampil setelah realisasi kegiatan PKPT dicatat." />
+          )}
+        </section>
+
+        <section className="ea-card p-6">
+          <div className="mb-4">
+            <p className="ea-eyebrow">
               Pengawasan SPJ {data.tahun}
             </p>
-            <h2 className="mt-0.5 text-lg font-extrabold tracking-tight">
+            <h2 className="mt-0.5 ea-bagian">
               Realisasi terhadap Pagu SPJ per Bulan
             </h2>
           </div>
           {data.penyerapan_spj.length > 0 ? (
             <Chart3DArea
               points={data.penyerapan_spj.map((p) => ({
-                label: new Intl.DateTimeFormat("id-ID", { month: "short" }).format(
-                  new Date(data.tahun, Number(p.periode.slice(5, 7)) - 1, 1),
-                ),
+                label: namaBulan(data.tahun, Number(p.periode.slice(5, 7))),
                 value: p.persen,
               }))}
             />
@@ -191,14 +217,15 @@ export default function EAurelDashboardPage() {
             <SumberKosong pesan={`Belum ada SPJ tahun ${data.tahun}.`} />
           )}
         </section>
+      </div>
 
         <section className="ea-card p-6">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-brand">
+              <p className="ea-eyebrow">
                 Linimasa e-Aurel
               </p>
-              <h2 className="mt-0.5 text-lg font-extrabold tracking-tight">Aktivitas Terbaru</h2>
+              <h2 className="mt-0.5 ea-bagian">Aktivitas Terbaru</h2>
             </div>
 {user?.role !== "BUPATI" && (            <Link
               href="/eaurel/agenda-st"
@@ -222,26 +249,27 @@ export default function EAurelDashboardPage() {
                   />
                 </div>
                 <p className="mt-1.5 text-[11px] text-muted">
-                  <strong className="text-brand">{act.sumber}</strong> · {formatTanggalID(act.waktu)}
+                  <strong className="text-brand">{act.sumber === "Audit AI" ? "AI Audit" : act.sumber}</strong> · {formatTanggalID(act.waktu)}
                 </p>
               </li>
             ))}
           </ul>
         </section>
-      </div>
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold tracking-tight">Layanan SKBT</h2>
+          <h2 className="ea-bagian">Layanan SKBT</h2>
           <SumberBadge nama="Besti-Konsel" sumber={besti} isMock={isMock} />
         </div>
         {besti.data ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Metric label="Permohonan" value={formatNumber(besti.data.total_permohonan)} />
-            <Metric label="SKBT Terbit" value={formatNumber(besti.data.surat_terbit)} />
-            <Metric label="Entitas Terpantau" value={formatNumber(besti.data.entitas_terpantau)} />
+            <Metric label="Permohonan" icon={FileCheck2} value={formatNumber(besti.data.total_permohonan)} />
+            <Metric label="SKBT Terbit" icon={Award} nada="hijau" value={formatNumber(besti.data.surat_terbit)} />
+            <Metric label="Entitas Terpantau" icon={Building2} nada="kuning" value={formatNumber(besti.data.entitas_terpantau)} />
             <Metric
               label="Rata-rata Proses"
+              icon={Timer}
+              nada="merah"
               value={
                 besti.data.rata_rata_sla_jam === null
                   ? "–"

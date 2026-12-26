@@ -1,5 +1,6 @@
 @import "tailwindcss";
-@import "./themes.css";
+/* Di folder public karena SIPATUH dan Besti-Konsel memakai warna yang sama */
+@import "../../public/portal/tema.css";
 
 @theme inline {
   --color-canvas: var(--canvas);
@@ -13,6 +14,7 @@
   --color-brand-soft: var(--brand-soft);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
 }
 
 html {
@@ -28,6 +30,20 @@ body {
 }
 
 /* Reusable editorial surface & metric hover polish */
+.ea-judul {
+  color: var(--judul);
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 640px) {
+  .ea-judul {
+    font-size: 1.375rem;
+  }
+}
+
 .ea-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -38,6 +54,163 @@ body {
 .ea-card-hover:hover {
   border-color: var(--brand);
   transform: translateY(-2px);
+}
+
+/*
+ * Isi halaman e-Aurel. Ukurannya disamakan dengan `.admin-content` di SIPATUH dan
+ * Besti-Konsel, yang tampil dengan zoom 0,9 di dalam portal (lihat public/portal/bingkai.css).
+ * Di dalam @layer supaya kelas Tailwind di tiap sel tetap menang.
+ */
+@layer components {
+  .ea-isi .ea-card {
+    border-radius: 18px;
+  }
+
+  .ea-eyebrow {
+    color: var(--brand);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .ea-bagian {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+  }
+
+  .ea-isi table {
+    font-variant-numeric: tabular-nums;
+  }
+  .ea-isi thead {
+    background: var(--canvas);
+    border-bottom: 1px solid var(--line);
+  }
+  .ea-isi th {
+    padding: 11px 14px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+  .ea-isi td {
+    padding: 12px 14px;
+    line-height: 1.6;
+  }
+  .ea-isi td > button + button {
+    margin-left: 6px;
+  }
+  /* Tabel di bawah penyaring: melebar sampai tepi kartu ber-padding 1rem */
+  .ea-tabel-penuh {
+    margin-inline: -1rem;
+    overflow-x: auto;
+    border-top: 1px solid var(--line);
+  }
+  .ea-tabel-penuh:last-child {
+    margin-bottom: -1rem;
+    border-radius: 0 0 17px 17px;
+  }
+  .ea-isi tbody tr {
+    transition: background-color 0.2s;
+  }
+  .ea-isi tbody tr:hover {
+    background: color-mix(in srgb, var(--brand-soft) 45%, transparent);
+  }
+
+  .ea-metric {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 136px;
+    flex-direction: column;
+    gap: 11px;
+    padding: 18px;
+  }
+  .ea-metric::before {
+    content: "";
+    position: absolute;
+    inset: 0 20px auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--brand) 45%, transparent),
+      transparent
+    );
+    opacity: 0.65;
+  }
+  .ea-metric-label {
+    max-width: 24ch;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 1.5;
+  }
+  .ea-metric-ikon {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 11px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 4px 10px rgb(0 0 0 / 0.12);
+  }
+  .ea-metric-nilai {
+    color: var(--ink);
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  /* Warna status; nilainya sama dengan admin-theme.css dan themes.css di kedua aplikasi lain */
+  .ea-nada-biru {
+    color: #b0caf0;
+    background: #233247;
+  }
+  .ea-nada-hijau {
+    color: #87dfba;
+    background: #17382f;
+  }
+  .ea-nada-kuning {
+    color: #edcd98;
+    background: #382f22;
+  }
+  .ea-nada-merah {
+    color: #ffadb7;
+    background: #3c242c;
+  }
+  [class*="ea-nada-"] {
+    border-color: rgb(255 255 255 / 0.125);
+  }
+  [data-theme="light"] .ea-nada-biru {
+    color: #385e99;
+    background: #edf2fb;
+  }
+  [data-theme="light"] .ea-nada-hijau {
+    color: #176849;
+    background: #e7f5ee;
+  }
+  [data-theme="light"] .ea-nada-kuning {
+    color: #855916;
+    background: #fbf1df;
+  }
+  [data-theme="light"] .ea-nada-merah {
+    color: #b4233c;
+    background: #ffedf0;
+  }
+  [data-theme="light"] [class*="ea-nada-"] {
+    border-color: #dce1e7;
+  }
 }
 
 /* Crisp scrollbars */

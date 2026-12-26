@@ -6,7 +6,9 @@ import type {
   LaporanBerkalaSummary,
   RingkasanPkpt,
   SipatuhSummary,
+  StatusLaporan,
   Sumber,
+  TriwulanItem,
 } from "./types";
 
 const TAHUN = 2026;
@@ -98,6 +100,7 @@ export function getDashboardSummary() {
   return fetchWithFallback<DashboardSummary>("/dashboard/summary", undefined, () => ({
     tahun: TAHUN,
     pkpt: MOCK_PKPT,
+    tren_pkpt: [12, 21, 30, 44, 53, 64].map((persen, i) => ({ bulan: i + 1, persen })),
     draft_ai: 7,
     penyerapan_spj: [
       { periode: "2026-01", pagu: 100, realisasi: 62, persen: 62 },
@@ -127,15 +130,33 @@ export function getDashboardSummary() {
   }));
 }
 
-export function getLaporanBerkala() {
-  return fetchWithFallback<LaporanBerkalaSummary>("/laporan-berkala/summary", undefined, () => ({
-    tahun: TAHUN,
+const DRAF = {
+  status: "Draf" as const,
+  disampaikan_pada: null,
+  disampaikan_oleh: null,
+  berubah: false,
+};
+
+export function ubahStatusLaporan(tahun: number, triwulan: number, status: StatusLaporan) {
+  return fetchWithFallback<TriwulanItem>(
+    `/laporan-berkala/${tahun}/${triwulan}/status`,
+    { method: "PUT", body: JSON.stringify({ status }) },
+    () => {
+      throw new Error("Status laporan tidak bisa diubah di mode contoh.");
+    },
+  );
+}
+
+export function getLaporanBerkala(tahun: number) {
+  const path = `/laporan-berkala/summary?tahun=${tahun}`;
+  return fetchWithFallback<LaporanBerkalaSummary>(path, undefined, () => ({
+    tahun,
     pkpt: MOCK_PKPT,
     triwulan: [
-      { triwulan: 1, surat_tugas: 9, spj: 96, pagu: 4_200_000_000, realisasi: 3_100_000_000 },
-      { triwulan: 2, surat_tugas: 12, spj: 101, pagu: 5_000_000_000, realisasi: 4_300_000_000 },
-      { triwulan: 3, surat_tugas: 0, spj: 0, pagu: 0, realisasi: 0 },
-      { triwulan: 4, surat_tugas: 0, spj: 0, pagu: 0, realisasi: 0 },
+      { triwulan: 1, surat_tugas: 9, spj: 96, pagu: 4_200_000_000, realisasi: 3_100_000_000, ...DRAF },
+      { triwulan: 2, surat_tugas: 12, spj: 101, pagu: 5_000_000_000, realisasi: 4_300_000_000, ...DRAF },
+      { triwulan: 3, surat_tugas: 0, spj: 0, pagu: 0, realisasi: 0, ...DRAF },
+      { triwulan: 4, surat_tugas: 0, spj: 0, pagu: 0, realisasi: 0, ...DRAF },
     ],
     sipatuh: MOCK_SIPATUH,
     besti: MOCK_BESTI,

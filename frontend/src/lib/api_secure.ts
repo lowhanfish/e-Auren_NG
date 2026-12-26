@@ -1,5 +1,5 @@
 import type { ApiResponse } from "@/types/global";
-import { API_BASE_URL } from "./api";
+import { panggilApi } from "./api";
 
 let refreshPromise: Promise<boolean> | null = null;
 
@@ -11,7 +11,7 @@ function readCookie(name: string): string | null {
 
 async function tryRefreshSession(): Promise<boolean> {
   if (!refreshPromise) {
-    refreshPromise = fetch(`${API_BASE_URL}/auth/refresh`, {
+    refreshPromise = panggilApi("/auth/refresh", {
       method: "POST",
       credentials: "include",
     })
@@ -43,11 +43,11 @@ export async function fetchSecure<T>(
     headers.set("Content-Type", "application/json");
   }
   if (isMutation) {
-    const csrf = readCookie("csrf_token");
+    const csrf = readCookie("eaurel_csrf_token");
     if (csrf) headers.set("X-CSRF-Token", csrf);
   }
 
-  let res = await fetch(`${API_BASE_URL}${path}`, {
+  let res = await panggilApi(path, {
     ...init,
     method,
     headers,
@@ -57,7 +57,7 @@ export async function fetchSecure<T>(
   if (res.status === 401) {
     const refreshed = await tryRefreshSession();
     if (refreshed) {
-      res = await fetch(`${API_BASE_URL}${path}`, {
+      res = await panggilApi(path, {
         ...init,
         method,
         headers,

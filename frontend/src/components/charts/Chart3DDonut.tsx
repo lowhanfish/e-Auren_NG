@@ -124,7 +124,7 @@ export function Chart3DDonut({
             key={seg.label}
             onMouseEnter={() => setActive(i)}
             onMouseLeave={() => setActive(null)}
-            className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs transition-colors cursor-pointer ${
+            className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-xs transition-colors cursor-pointer ${
               active === i
                 ? "border-brand bg-brand-soft"
                 : "border-line bg-canvas/60 hover:border-line"

@@ -4,6 +4,7 @@ import type { PkptInput, PkptItem } from "../types";
 let MOCK_PKPT: PkptItem[] = [
   {
     id: "pkpt-1",
+    tahun: 2026,
     kegiatan: "Audit kinerja 10 OPD",
     jenis: "Audit Kinerja",
     objek: "10 OPD",
@@ -11,12 +12,14 @@ let MOCK_PKPT: PkptItem[] = [
     hariOrang: 860,
     anggaran: 198_000_000,
     pelaksana: "Irban 1–4",
+    irban_id: null,
     risiko: "Tinggi",
     realisasi: 65,
     status: "Berjalan",
   },
   {
     id: "pkpt-2",
+    tahun: 2026,
     kegiatan: "Audit pengelolaan dana BOSP",
     jenis: "Audit Ketaatan",
     objek: "Sekolah SD/SMP 25 kecamatan",
@@ -24,12 +27,14 @@ let MOCK_PKPT: PkptItem[] = [
     hariOrang: 72,
     anggaran: 353_530_000,
     pelaksana: "Irban 1–4",
+    irban_id: null,
     risiko: "Tinggi",
     realisasi: 0,
     status: "Terjadwal",
   },
   {
     id: "pkpt-3",
+    tahun: 2026,
     kegiatan: "Audit pengelolaan keuangan OPD",
     jenis: "Audit Ketaatan",
     objek: "36 OPD",
@@ -37,12 +42,14 @@ let MOCK_PKPT: PkptItem[] = [
     hariOrang: 42,
     anggaran: 269_250_000,
     pelaksana: "Irban 1–4, Irves",
+    irban_id: null,
     risiko: "Tinggi",
     realisasi: 40,
     status: "Berjalan",
   },
   {
     id: "pkpt-4",
+    tahun: 2026,
     kegiatan: "Audit pengelolaan dana BOK/JKN",
     jenis: "Audit Ketaatan",
     objek: "25 Puskesmas",
@@ -50,12 +57,14 @@ let MOCK_PKPT: PkptItem[] = [
     hariOrang: 62,
     anggaran: 280_920_000,
     pelaksana: "Irban 1–4",
+    irban_id: null,
     risiko: "Sedang",
     realisasi: 20,
     status: "Berjalan",
   },
   {
     id: "pkpt-5",
+    tahun: 2026,
     kegiatan: "Reviu perencanaan dan kinerja (15 reviu)",
     jenis: "Reviu",
     objek: "Bappeda, BKAD, BKPSDM, OPD",
@@ -63,12 +72,14 @@ let MOCK_PKPT: PkptItem[] = [
     hariOrang: 405,
     anggaran: 62_992_200,
     pelaksana: "Irban 1–4, Irves",
+    irban_id: null,
     risiko: "Sedang",
     realisasi: 80,
     status: "Berjalan",
   },
   {
     id: "pkpt-6",
+    tahun: 2026,
     kegiatan: "Probity audit 5 proyek strategis",
     jenis: "Probity Audit",
     objek: "5 proyek strategis",
@@ -76,12 +87,14 @@ let MOCK_PKPT: PkptItem[] = [
     hariOrang: 650,
     anggaran: 517_099_600,
     pelaksana: "Irban 1–4, Irves",
+    irban_id: null,
     risiko: "Tinggi",
     realisasi: 100,
     status: "Selesai",
   },
   {
     id: "pkpt-7",
+    tahun: 2026,
     kegiatan: "Monev tindak lanjut temuan",
     jenis: "Monitoring",
     objek: "Pemerintah daerah",
@@ -89,12 +102,14 @@ let MOCK_PKPT: PkptItem[] = [
     hariOrang: 62,
     anggaran: 390_449_800,
     pelaksana: "Sekretariat",
+    irban_id: null,
     risiko: "Sedang",
     realisasi: 92,
     status: "Berjalan",
   },
   {
     id: "pkpt-8",
+    tahun: 2026,
     kegiatan: "Audit Dana Desa dan ADD",
     jenis: "Audit Ketaatan",
     objek: "25 kecamatan",
@@ -102,14 +117,26 @@ let MOCK_PKPT: PkptItem[] = [
     hariOrang: 106,
     anggaran: 578_030_000,
     pelaksana: "Irban 1–4",
+    irban_id: null,
     risiko: "Tinggi",
     realisasi: 10,
     status: "Terlambat",
   },
 ];
 
-export function listPkpt() {
-  return fetchWithFallback<PkptItem[]>("/pkpt?limit=200", undefined, () => [...MOCK_PKPT]);
+export function listPkpt(tahun: number) {
+  return fetchWithFallback<PkptItem[]>(`/pkpt?tahun=${tahun}&limit=200`, undefined, () =>
+    MOCK_PKPT.filter((p) => p.tahun === tahun),
+  );
+}
+
+/** Pilihan rujukan untuk modul lain, termasuk kegiatan lintas Irban. */
+export function listPkptRujukan(tahun: number) {
+  return fetchWithFallback<PkptItem[]>(
+    `/pkpt?tahun=${tahun}&limit=200&dengan_bersama=true`,
+    undefined,
+    () => MOCK_PKPT.filter((p) => p.tahun === tahun),
+  );
 }
 
 export function createPkpt(input: PkptInput) {

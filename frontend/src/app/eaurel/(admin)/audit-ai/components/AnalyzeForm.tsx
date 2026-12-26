@@ -160,7 +160,7 @@ export function AnalyzeForm() {
         </fieldset>
         <BButton type="submit" disabled={analyzeMut.isPending}>
           <Sparkles size={15} />
-          {analyzeMut.isPending ? "Menganalisis..." : "Jalankan Audit Awal AI"}
+          {analyzeMut.isPending ? "Menganalisis..." : "Jalankan AI Audit"}
         </BButton>
       </div>
     </form>

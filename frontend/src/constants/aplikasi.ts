@@ -2,31 +2,11 @@ import type { UserRole } from "@/types/global";
 
 export type NamaAplikasi = "e-Aurel" | "SIPATUH" | "Besti-Konsel";
 
-const INTERNAL: UserRole[] = ["SUPER_ADMIN", "ADMIN_IRBAN", "AUDITOR", "BUPATI"];
-
-/** `url` adalah alamat aplikasi aslinya; kosong bila belum diatur di environment. */
-export const APLIKASI: Record<
-  NamaAplikasi,
-  { beranda: string; keterangan: string; url: string; roles: UserRole[] }
-> = {
-  "e-Aurel": {
-    beranda: "/eaurel/dashboard",
-    keterangan: "Perencanaan dan pelaksanaan",
-    url: "",
-    roles: [...INTERNAL, "ADMIN_MODUL"],
-  },
-  SIPATUH: {
-    beranda: "/sipatuh/dashboard",
-    keterangan: "LHP dan tindak lanjut",
-    url: process.env.NEXT_PUBLIC_SIPATUH_URL ?? "",
-    roles: INTERNAL,
-  },
-  "Besti-Konsel": {
-    beranda: "/besti-konsel/pengajuan",
-    keterangan: "Surat bebas temuan",
-    url: process.env.NEXT_PUBLIC_BESTI_URL ?? "",
-    roles: [...INTERNAL, "PEMOHON_ASN", "PEMOHON_NON_ASN"],
-  },
+/** SIPATUH dan Besti-Konsel adalah aplikasi tersendiri yang diteruskan lewat next.config.ts. */
+export const BERANDA: Record<NamaAplikasi, string> = {
+  "e-Aurel": "/eaurel/dashboard",
+  SIPATUH: "/sipatuh/dashboard",
+  "Besti-Konsel": "/besti-konsel/admin",
 };
 
 export const LABEL_PERAN: Record<UserRole, string> = {
@@ -40,8 +20,8 @@ export const LABEL_PERAN: Record<UserRole, string> = {
 };
 
 /** Administrator modul hanya mengurus pengguna, jadi berandanya halaman pengguna. */
-export function berandaUntuk(aplikasi: NamaAplikasi, role: UserRole): string {
-  return role === "ADMIN_MODUL" ? "/eaurel/administrasi" : APLIKASI[aplikasi].beranda;
+export function berandaUntuk(role: UserRole): string {
+  return role === "ADMIN_MODUL" ? "/eaurel/administrasi" : BERANDA["e-Aurel"];
 }
 
 const ROMAWI = ["I", "II", "III", "IV", "V"];

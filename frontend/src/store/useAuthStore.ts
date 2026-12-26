@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { ApiError } from "@/lib/api_error";
 import { fetchSecure } from "@/lib/api_secure";
-import { API_BASE_URL } from "@/lib/api";
+import { panggilApi } from "@/lib/api";
 import { namaIrban } from "@/constants/aplikasi";
 import type { ApiResponse, UserProfile, UserRole } from "@/types/global";
 
@@ -70,6 +70,7 @@ interface AuthState {
   status: StatusSesi;
   pulihkan: () => Promise<void>;
   masuk: (identifier: string, password: string) => Promise<UserProfile>;
+  masukBersama: () => Promise<UserProfile | null>;
   bukaContoh: (role: UserRole) => void;
   sesiBerakhir: () => void;
   keluar: () => Promise<void>;
@@ -97,7 +98,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   /** Melempar ApiError bila ditolak backend dan TypeError bila backend tidak terjangkau. */
   masuk: async (identifier, password) => {
-    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+    const res = await panggilApi("/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -109,6 +110,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch {
       throw new ApiError("Respons server tidak dapat dibaca.", res.status);
     }
+    if (!res.ok) throw new ApiError(body.message || "Login ditolak oleh server.", res.status);
+    const user = keProfil(body.data.user);
+    sessionStorage.removeItem(KUNCI_CONTOH);
+    set({ user, status: "masuk" });
+    return user;
+  },
+
+  /**
+   * Pakai login yang masih aktif di SIPATUH atau Besti-Konsel. Null bila tidak ada;
+   * ApiError bila akunnya belum diberi hak akses di e-Aurel.
+   */
+  masukBersama: async () => {
+    const res = await panggilApi("/auth/sso", {
+      method: "POST",
+      credentials: "include",
+    });
+    if (res.status === 401) return null;
+    const body: ApiResponse<{ user: BackendUser }> = await res.json();
     if (!res.ok) throw new ApiError(body.message || "Login ditolak oleh server.", res.status);
     const user = keProfil(body.data.user);
     sessionStorage.removeItem(KUNCI_CONTOH);
@@ -129,7 +148,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   /** Muat ulang penuh supaya data pengguna sebelumnya tidak tersisa di memori. */
   keluar: async () => {
     if (get().status === "masuk") {
-      const res = await fetch(`${API_BASE_URL}/auth/logout`, {
+      const res = await panggilApi("/auth/logout", {
         method: "POST",
         credentials: "include",
       });

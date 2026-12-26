@@ -16,11 +16,11 @@ export default function AuditAiPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
+        <p className="ea-eyebrow">
           Pemeriksaan &amp; Kecerdasan Buatan
         </p>
-        <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">
-          Audit Awal Otomatis (Gemini AI)
+        <h1 className="mt-1 ea-judul">
+          AI Audit
         </h1>
         <p className="mt-1 text-xs text-muted">
           Pendekatan Hybrid: Rule Check deterministik (Python) + Direct Gemini Structured JSON

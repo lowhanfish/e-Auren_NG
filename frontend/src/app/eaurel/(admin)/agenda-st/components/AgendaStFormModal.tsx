@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { BButton, BModal } from "@/components/items/UIPrimitives";
+import { PilihIrban } from "@/components/items/PilihIrban";
 import { FormField, inputCls, textareaCls } from "@/components/items/FormField";
+import { PilihPkpt } from "../../pkpt/components/PilihPkpt";
 import { STATUS_ST, type AgendaStInput, type AgendaStItem } from "../types";
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
 
 const EMPTY: AgendaStInput = {
   nomor_st: "",
+  pkpt_id: null,
   judul_penugasan: "",
   objek_pemeriksaan: "",
   irban_id: null,
@@ -73,6 +76,11 @@ function AgendaStForm({ initial, onClose, onSubmit, loading }: Omit<Props, "open
           />
         </FormField>
       </div>
+      <PilihPkpt
+        tahun={Number(form.tanggal_st.slice(0, 4)) || new Date().getFullYear()}
+        value={form.pkpt_id}
+        onChange={(pkpt_id) => set({ pkpt_id })}
+      />
       <FormField label="Judul Penugasan">
         <input
           className={inputCls}
@@ -125,20 +133,11 @@ function AgendaStForm({ initial, onClose, onSubmit, loading }: Omit<Props, "open
             required
           />
         </FormField>
-        <FormField label="Wilayah Irban">
-          <select
-            className={inputCls}
-            value={form.irban_id ?? ""}
-            onChange={(e) => set({ irban_id: e.target.value || null })}
-          >
-            <option value="">Lintas Irban</option>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <option key={n} value={`irban-${n}`}>
-                Irban {n}
-              </option>
-            ))}
-          </select>
-        </FormField>
+        <PilihIrban
+          value={form.irban_id}
+          onChange={(irban_id) => set({ irban_id })}
+          kosong="Lintas Irban"
+        />
         <FormField label="Status">
           <select
             className={inputCls}

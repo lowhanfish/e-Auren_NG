@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -9,41 +9,79 @@ import { ArrowLeft, Lock, ShieldCheck, User } from "lucide-react";
 import { ThemeSettingsButton } from "@/components/items/ThemeSettingsButton";
 import { BButton } from "@/components/items/UIPrimitives";
 import { PilihanContoh } from "@/components/layout/LayarOffline";
-import { berandaUntuk } from "@/constants/aplikasi";
+import { BERANDA, berandaUntuk } from "@/constants/aplikasi";
 import { ApiError } from "@/lib/api_error";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { UserRole } from "@/types/global";
 
-function tujuan(role: UserRole): string {
+/** Hanya alamat di dalam portal, supaya tautan login tidak bisa mengarahkan ke situs lain. */
+function halamanDiminta(): string | null {
   const next = new URLSearchParams(window.location.search).get("next") ?? "";
-  // Hanya alamat di dalam portal, supaya tautan login tidak bisa mengarahkan ke situs lain
-  if (/^\/(eaurel|sipatuh|besti-konsel)\/[\w/-]*$/.test(next)) return next;
-  return berandaUntuk(role === "PEMOHON_ASN" ? "Besti-Konsel" : "e-Aurel", role);
+  return /^\/(eaurel|sipatuh|besti-konsel)\/[\w/-]*$/.test(next) ? next : null;
 }
+
+const tujuan = (role: UserRole) => halamanDiminta() ?? berandaUntuk(role);
 
 export default function LoginPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const masuk = useAuthStore((s) => s.masuk);
+  const masukBersama = useAuthStore((s) => s.masukBersama);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [galat, setGalat] = useState<string | null>(null);
+  const [tanpaAkses, setTanpaAkses] = useState(false);
   const [offline, setOffline] = useState(false);
   const [proses, setProses] = useState(false);
+
+  const buka = useCallback(
+    (alamat: string) => {
+      queryClient.clear();
+      // SIPATUH dan Besti-Konsel aplikasi Next.js lain, jadi perlu muat halaman penuh
+      if (alamat.startsWith("/eaurel/")) router.replace(alamat);
+      else window.location.replace(alamat);
+    },
+    [queryClient, router],
+  );
+
+  /** 403 berarti akunnya benar, tetapi haknya mungkin hanya ada di SIPATUH atau Besti-Konsel. */
+  const tolak = useCallback(
+    (err: ApiError) => {
+      const diminta = halamanDiminta();
+      if (err.statusCode === 403 && diminta && !diminta.startsWith("/eaurel/")) {
+        buka(diminta);
+        return;
+      }
+      setTanpaAkses(err.statusCode === 403);
+      setGalat(err.message);
+    },
+    [buka],
+  );
+
+  useEffect(() => {
+    masukBersama()
+      .then((user) => {
+        if (user) buka(tujuan(user.role));
+      })
+      .catch((err) => {
+        // Server mati ditangani saat formulir dikirim
+        if (err instanceof ApiError) tolak(err);
+      });
+  }, [masukBersama, buka, tolak]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setProses(true);
     setGalat(null);
+    setTanpaAkses(false);
     setOffline(false);
     try {
       const user = await masuk(identifier.trim(), password);
-      queryClient.clear();
-      router.push(tujuan(user.role));
+      buka(tujuan(user.role));
     } catch (err) {
       setPassword("");
       setProses(false);
-      if (err instanceof ApiError) setGalat(err.message);
+      if (err instanceof ApiError) tolak(err);
       else setOffline(true);
     }
   };
@@ -70,9 +108,9 @@ export default function LoginPage() {
           </h1>
           <p className="max-w-md text-sm leading-relaxed text-muted">
             Autentikasi terpusat menggunakan kredensial <strong>EGOV</strong> dan profil{" "}
-            <strong>SIMPEG</strong> Kabupaten Konawe Selatan. Hak akses diatur otomatis sesuai
-            peran pada <strong>e-Aurel</strong>, <strong>SIPATUH</strong>, dan{" "}
-            <strong>Besti-Konsel</strong>.
+            <strong>SIMPEG</strong> Kabupaten Konawe Selatan. Cukup masuk satu kali untuk{" "}
+            <strong>e-Aurel</strong>, <strong>SIPATUH</strong>, dan <strong>Besti-Konsel</strong>;
+            hak aksesnya diatur administrator masing-masing aplikasi.
           </p>
           <div className="flex items-center gap-3 pt-2">
             <Image src="/images/konawe-selatan.png" alt="Pemkab Konsel" width={36} height={42} className="h-10 w-auto" />
@@ -86,7 +124,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="ea-card p-7 space-y-4">
           <div>
-            <h2 className="text-xl font-extrabold tracking-tight">Masuk ke e-Aurel</h2>
+            <h2 className="text-xl font-extrabold tracking-tight">Masuk ke Akun Anda</h2>
             <p className="mt-1 text-xs text-muted">
               Gunakan akun EGOV Anda.
             </p>
@@ -139,6 +177,20 @@ export default function LoginPage() {
             </p>
           )}
 
+          {tanpaAkses && (
+            <div className="grid grid-cols-2 gap-2">
+              {(["SIPATUH", "Besti-Konsel"] as const).map((nama) => (
+                <a
+                  key={nama}
+                  href={BERANDA[nama]}
+                  className="rounded-xl border border-line px-3 py-2.5 text-center text-xs font-bold text-ink hover:border-brand hover:text-brand"
+                >
+                  Buka {nama}
+                </a>
+              ))}
+            </div>
+          )}
+
           <BButton type="submit" disabled={proses} className="w-full h-11 text-sm">
             {proses ? "Memeriksa..." : "Masuk"}
           </BButton>
@@ -158,9 +210,9 @@ export default function LoginPage() {
 
           <p className="border-t border-line pt-3 text-center text-[11.5px] text-muted">
             Pemohon Non-ASN?{" "}
-            <Link href="/besti-konsel/register" className="font-bold text-brand hover:underline">
+            <a href="/besti-konsel/register" className="font-bold text-brand hover:underline">
               Daftar khusus Besti-Konsel
-            </Link>
+            </a>
           </p>
         </form>
       </main>

@@ -5,6 +5,7 @@ let MOCK_AGENDA: AgendaStItem[] = [
   {
     id: "st-1",
     nomor_st: "ST-700/118/2026",
+    pkpt_id: null,
     judul_penugasan: "Probity Audit 5 Proyek Strategis",
     objek_pemeriksaan: "5 proyek strategis",
     irban_id: "irban-1",
@@ -18,6 +19,7 @@ let MOCK_AGENDA: AgendaStItem[] = [
   {
     id: "st-2",
     nomor_st: "ST-700/112/2026",
+    pkpt_id: null,
     judul_penugasan: "Audit Kinerja 10 OPD Prioritas",
     objek_pemeriksaan: "10 OPD",
     irban_id: null,
@@ -31,6 +33,7 @@ let MOCK_AGENDA: AgendaStItem[] = [
   {
     id: "st-3",
     nomor_st: "ST-700/121/2026",
+    pkpt_id: null,
     judul_penugasan: "Reviu Laporan Keuangan Semester I",
     objek_pemeriksaan: "Laporan keuangan daerah",
     irban_id: "irban-2",

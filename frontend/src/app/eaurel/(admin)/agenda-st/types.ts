@@ -3,6 +3,7 @@ export const STATUS_ST = ["Diterbitkan", "Berjalan", "Selesai", "Dibatalkan"] as
 export interface AgendaStItem {
   id: string;
   nomor_st: string;
+  pkpt_id: string | null;
   judul_penugasan: string;
   objek_pemeriksaan: string;
   irban_id: string | null;

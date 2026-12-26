@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BButton, BModal } from "@/components/items/UIPrimitives";
+import { PilihIrban } from "@/components/items/PilihIrban";
 import type { JenisPengawasan, LevelRisiko, PkptInput, PkptItem, StatusPkpt } from "../types";
 
 interface PkptFormModalProps {
@@ -10,6 +11,7 @@ interface PkptFormModalProps {
   initial?: PkptItem | null;
   onSubmit: (data: PkptInput) => void;
   loading?: boolean;
+  tahun: number;
 }
 
 const JENIS_OPTIONS: JenisPengawasan[] = [
@@ -22,14 +24,15 @@ const JENIS_OPTIONS: JenisPengawasan[] = [
   "Asistensi",
 ];
 
-const EMPTY: PkptInput = {
+const EMPTY: Omit<PkptInput, "tahun"> = {
   kegiatan: "",
   jenis: "Audit Ketaatan",
   objek: "",
   jadwal: "Jul–Agu",
   hariOrang: 30,
   anggaran: 50_000_000,
-  pelaksana: "Irban I",
+  pelaksana: "",
+  irban_id: null,
   risiko: "Sedang",
   realisasi: 0,
   status: "Terjadwal",
@@ -40,7 +43,9 @@ function PkptFormInner({
   onClose,
   onSubmit,
   loading,
+  tahun,
 }: {
+  tahun: number;
   initial?: PkptItem | null;
   onClose: () => void;
   onSubmit: (data: PkptInput) => void;
@@ -49,6 +54,7 @@ function PkptFormInner({
   const [form, setForm] = useState<PkptInput>(
     initial
       ? {
+          tahun: initial.tahun,
           kegiatan: initial.kegiatan,
           jenis: initial.jenis,
           objek: initial.objek,
@@ -56,16 +62,17 @@ function PkptFormInner({
           hariOrang: initial.hariOrang,
           anggaran: initial.anggaran,
           pelaksana: initial.pelaksana,
+          irban_id: initial.irban_id,
           risiko: initial.risiko,
           realisasi: initial.realisasi,
           status: initial.status,
         }
-      : EMPTY,
+      : { ...EMPTY, tahun },
   );
 
   const inputCls =
     "h-10 w-full rounded-xl border border-line bg-canvas px-3 text-xs text-ink outline-none focus:border-brand";
-  const labelCls = "mb-1 block text-[11px] font-bold text-muted";
+  const labelCls = "mb-1.5 block text-xs font-semibold text-ink";
 
   return (
     <form
@@ -76,8 +83,9 @@ function PkptFormInner({
       className="space-y-3.5"
     >
       <div>
-        <label className={labelCls}>Nama Kegiatan</label>
+        <label htmlFor="pkptformmodal-1" className={labelCls}>Nama Kegiatan</label>
         <input
+          id="pkptformmodal-1"
           className={inputCls}
           value={form.kegiatan}
           onChange={(e) => setForm({ ...form, kegiatan: e.target.value })}
@@ -88,8 +96,9 @@ function PkptFormInner({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>Jenis Pengawasan</label>
+          <label htmlFor="pkptformmodal-2" className={labelCls}>Jenis Pengawasan</label>
           <select
+            id="pkptformmodal-2"
             className={inputCls}
             value={form.jenis}
             onChange={(e) => setForm({ ...form, jenis: e.target.value as JenisPengawasan })}
@@ -102,8 +111,9 @@ function PkptFormInner({
           </select>
         </div>
         <div>
-          <label className={labelCls}>Objek Pemeriksaan</label>
+          <label htmlFor="pkptformmodal-3" className={labelCls}>Objek Pemeriksaan</label>
           <input
+            id="pkptformmodal-3"
             className={inputCls}
             value={form.objek}
             onChange={(e) => setForm({ ...form, objek: e.target.value })}
@@ -115,16 +125,18 @@ function PkptFormInner({
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
-          <label className={labelCls}>Jadwal</label>
+          <label htmlFor="pkptformmodal-4" className={labelCls}>Jadwal</label>
           <input
+            id="pkptformmodal-4"
             className={inputCls}
             value={form.jadwal}
             onChange={(e) => setForm({ ...form, jadwal: e.target.value })}
           />
         </div>
         <div>
-          <label className={labelCls}>Hari-Orang (HOK)</label>
+          <label htmlFor="pkptformmodal-5" className={labelCls}>Hari-Orang (HOK)</label>
           <input
+            id="pkptformmodal-5"
             type="number"
             className={inputCls}
             value={form.hariOrang}
@@ -132,8 +144,9 @@ function PkptFormInner({
           />
         </div>
         <div>
-          <label className={labelCls}>Realisasi (%)</label>
+          <label htmlFor="pkptformmodal-6" className={labelCls}>Realisasi (%)</label>
           <input
+            id="pkptformmodal-6"
             type="number"
             min={0}
             max={100}
@@ -144,10 +157,11 @@ function PkptFormInner({
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <div>
-          <label className={labelCls}>Anggaran (Rp)</label>
+          <label htmlFor="pkptformmodal-7" className={labelCls}>Anggaran (Rp)</label>
           <input
+            id="pkptformmodal-7"
             type="number"
             className={inputCls}
             value={form.anggaran}
@@ -155,19 +169,29 @@ function PkptFormInner({
           />
         </div>
         <div>
-          <label className={labelCls}>Pelaksana / Irban</label>
+          <label htmlFor="pkptformmodal-8" className={labelCls}>Pelaksana</label>
           <input
+            id="pkptformmodal-8"
             className={inputCls}
             value={form.pelaksana}
             onChange={(e) => setForm({ ...form, pelaksana: e.target.value })}
+            placeholder="Contoh: Irban I, Irves"
+            minLength={2}
+            required
           />
         </div>
+        <PilihIrban
+          value={form.irban_id}
+          onChange={(irban_id) => setForm({ ...form, irban_id })}
+          kosong="Lintas Irban"
+        />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>Tingkat Risiko</label>
+          <label htmlFor="pkptformmodal-9" className={labelCls}>Tingkat Risiko</label>
           <select
+            id="pkptformmodal-9"
             className={inputCls}
             value={form.risiko}
             onChange={(e) => setForm({ ...form, risiko: e.target.value as LevelRisiko })}
@@ -178,8 +202,9 @@ function PkptFormInner({
           </select>
         </div>
         <div>
-          <label className={labelCls}>Status</label>
+          <label htmlFor="pkptformmodal-10" className={labelCls}>Status</label>
           <select
+            id="pkptformmodal-10"
             className={inputCls}
             value={form.status}
             onChange={(e) => setForm({ ...form, status: e.target.value as StatusPkpt })}
@@ -204,12 +229,12 @@ function PkptFormInner({
   );
 }
 
-export function PkptFormModal({ open, onClose, initial, onSubmit, loading }: PkptFormModalProps) {
+export function PkptFormModal({ open, onClose, initial, onSubmit, loading, tahun }: PkptFormModalProps) {
   return (
     <BModal
       open={open}
       onClose={onClose}
-      title={initial ? "Ubah Kegiatan PKPT" : "Tambah Kegiatan PKPT"}
+      title={`${initial ? "Ubah" : "Tambah"} Kegiatan PKPT ${initial?.tahun ?? tahun}`}
       maxWidth="max-w-xl"
     >
       <PkptFormInner
@@ -218,6 +243,7 @@ export function PkptFormModal({ open, onClose, initial, onSubmit, loading }: Pkp
         onClose={onClose}
         onSubmit={onSubmit}
         loading={loading}
+        tahun={tahun}
       />
     </BModal>
   );

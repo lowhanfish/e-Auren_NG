@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BButton, BModal } from "@/components/items/UIPrimitives";
+import { PilihIrban } from "@/components/items/PilihIrban";
 import { FormField, inputCls, textareaCls } from "@/components/items/FormField";
 import { KELENGKAPAN_SPJ, STATUS_SPJ, type SpjInput, type SpjItem } from "../types";
 
@@ -80,21 +81,11 @@ function SpjForm({ initial, onClose, onSubmit, loading }: Omit<Props, "open">) {
             required
           />
         </FormField>
-        <FormField label="Wilayah Irban">
-          <select
-            className={inputCls}
-            value={form.irban_id ?? ""}
-            onChange={(e) => set({ irban_id: e.target.value || null })}
-            disabled={locked}
-          >
-            <option value="">Belum ditentukan</option>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <option key={n} value={`irban-${n}`}>
-                Irban {n}
-              </option>
-            ))}
-          </select>
-        </FormField>
+        <PilihIrban
+          value={form.irban_id}
+          onChange={(irban_id) => set({ irban_id })}
+          disabled={locked}
+        />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         <FormField label="Nilai Pagu (Rp)">

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { HeroThreeCanvas } from "./HeroThreeCanvas";
+import { BERANDA } from "@/constants/aplikasi";
 import { ThemeSettingsButton } from "@/components/items/ThemeSettingsButton";
 import { CekSkbt } from "@/components/skbt/CekSkbt";
 import { BButton, BModal } from "@/components/items/UIPrimitives";
@@ -43,7 +44,7 @@ const APPS = [
     category: "internal" as const,
     tag: "Internal APIP · e-Audit",
     title: "e-Aurel",
-    desc: "PKPT berbasis risiko, Agenda & Surat Tugas, Pengawasan Bulanan SPJ, Audit Awal Gemini AI, SIMPEL DESA, dan pencegahan.",
+    desc: "PKPT berbasis risiko, Agenda & Surat Tugas, Pengawasan Bulanan SPJ, AI Audit, SIMPEL DESA, dan pencegahan.",
     href: "/eaurel/dashboard",
     cta: "Buka e-Aurel",
     icon: ClipboardCheck,
@@ -54,7 +55,7 @@ const APPS = [
     tag: "Internal & Pimpinan · TLHP",
     title: "SIPATUH",
     desc: "Sumber data utama LHP, Temuan, Rekomendasi, linimasa tindak lanjut, verifikasi manual 5 Irban, SP1–SP3, dan TTE BSrE.",
-    href: "/sipatuh/dashboard",
+    href: BERANDA.SIPATUH,
     cta: "Buka SIPATUH",
     icon: ShieldCheck,
   },
@@ -64,7 +65,7 @@ const APPS = [
     tag: "ASN & Non-ASN · SKBT",
     title: "Besti-Konsel",
     desc: "Layanan Surat Keterangan Bebas Temuan elektronik untuk ASN dan Non-ASN, dilengkapi cek keaslian QR.",
-    href: "/besti-konsel/pengajuan",
+    href: BERANDA["Besti-Konsel"],
     cta: "Ajukan / Cek SKBT",
     icon: FileCheck2,
   },
@@ -112,7 +113,7 @@ export function LandingPortalClient() {
               />
             </span>
             <span className="min-w-0">
-              <span className="block text-lg font-black leading-none tracking-[-0.04em] text-ink">
+              <span className="block whitespace-nowrap text-lg font-black leading-none tracking-[-0.04em] text-ink">
                 e-<span className="text-brand">Aurel</span>
               </span>
               <span className="hidden truncate text-[11px] font-medium text-muted sm:block">
@@ -130,11 +131,15 @@ export function LandingPortalClient() {
 
           <div className="flex shrink-0 items-center gap-2.5">
             <ThemeSettingsButton />
-            <BButton variant="secondary" onClick={() => setQrOpen(true)}>
+            <BButton
+              variant="secondary"
+              className="max-sm:hidden"
+              onClick={() => setQrOpen(true)}
+            >
               Cek QR
             </BButton>
             <Link href="/login">
-              <BButton variant="primary">Masuk SSO</BButton>
+              <BButton variant="primary">Masuk</BButton>
             </Link>
           </div>
         </div>
@@ -210,7 +215,7 @@ export function LandingPortalClient() {
                 {[
                   "PKPT berbasis risiko",
                   "Tindak lanjut di SIPATUH",
-                  "Audit Awal Gemini AI",
+                  "AI Audit",
                 ].map((row) => (
                   <div
                     key={row}
@@ -339,7 +344,7 @@ export function LandingPortalClient() {
             {visibleApps.map((app) => {
               const Icon = app.icon;
               return (
-                <Link
+                <a
                   key={app.id}
                   href={app.href}
                   className="ea-card ea-card-hover flex gap-4 p-5 sm:gap-5"
@@ -359,7 +364,7 @@ export function LandingPortalClient() {
                       {app.cta} <ArrowRight size={13} />
                     </span>
                   </div>
-                </Link>
+                </a>
               );
             })}
           </div>
@@ -370,7 +375,7 @@ export function LandingPortalClient() {
             className="mt-5 grid overflow-hidden rounded-[22px] border border-line bg-surface sm:grid-cols-2 lg:grid-cols-4"
           >
             {QUICK_SERVICES.map((svc, idx) => (
-              <Link
+              <a
                 key={svc.num}
                 href={svc.href}
                 className={`group relative p-5 transition-colors hover:bg-brand-soft ${
@@ -388,7 +393,7 @@ export function LandingPortalClient() {
                   {svc.title}
                 </h4>
                 <p className="mt-1 text-xs text-muted">{svc.desc}</p>
-              </Link>
+              </a>
             ))}
           </div>
         </div>

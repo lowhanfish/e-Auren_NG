@@ -5,29 +5,25 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ChevronDown,
   ChevronRight,
-  ExternalLink,
   LogOut,
   Menu,
-  Search,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { APLIKASI, LABEL_PERAN, berandaUntuk, type NamaAplikasi } from "@/constants/aplikasi";
+import { BERANDA, LABEL_PERAN, berandaUntuk, type NamaAplikasi } from "@/constants/aplikasi";
 import { useAuthStore } from "@/store/useAuthStore";
-import { ThemeSettingsButton } from "@/components/items/ThemeSettingsButton";
+import { ThemeSettingsButton, TombolMode } from "@/components/items/ThemeSettingsButton";
 import type { UserRole } from "@/types/global";
 import { LayarOffline } from "./LayarOffline";
 
 export interface NavItem {
   label: string;
   href: string;
-  desc?: string;
+  icon: LucideIcon;
   /** Peran yang boleh membuka halaman ini. Kosong berarti semua peran di aplikasi. */
   roles?: UserRole[];
-  /** Halaman belum tersambung ke data sebenarnya. */
-  contoh?: boolean;
 }
 
 export interface NavGroup {
@@ -43,24 +39,60 @@ interface AppShellProps {
 }
 
 /**
+ * Hak akses SIPATUH dan Besti-Konsel diperiksa aplikasi itu sendiri, jadi tabnya selalu tampil.
+ * Memakai <a> karena tujuannya aplikasi Next.js lain. Kelasnya sama dengan `tab-aplikasi.tsx` di sana.
+ */
+function TabAplikasi({ aktif, className }: { aktif: NamaAplikasi; className: string }) {
+  return (
+    <nav
+      aria-label="Pindah aplikasi"
+      className={`items-center gap-1 rounded-xl border border-line bg-canvas p-1 ${className}`}
+    >
+      {(Object.keys(BERANDA) as NamaAplikasi[]).map((nama) => (
+        <a
+          key={nama}
+          href={BERANDA[nama]}
+          aria-current={nama === aktif ? "true" : undefined}
+          className={`rounded-lg border px-3 py-1.5 text-center text-xs font-bold transition-colors ${
+            nama === aktif
+              ? "border-brand/30 bg-brand-soft text-brand"
+              : "border-transparent text-muted hover:text-ink"
+          }`}
+        >
+          {nama}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/**
  * Pemeriksaan peran di sini hanya mengatur tampilan; izin yang sebenarnya
  * ditegakkan backend pada setiap permintaan data.
  */
+/** Menu aktif yang berada di bawah lipatan digulir supaya terlihat. */
+const tampakkan = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
+
 export function AppShell({ appName, appSubtitle, groups, children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, status, pulihkan, keluar } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (status === "memeriksa") void pulihkan();
     if (status === "keluar") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [status, pulihkan, router, pathname]);
 
+  // Tab aplikasi selalu menuju dasbor; peran tanpa dasbor diteruskan ke berandanya sendiri.
+  const beranda = user ? berandaUntuk(user.role) : null;
+  const alihkan = pathname === BERANDA[appName] && beranda !== null && beranda !== pathname;
+  useEffect(() => {
+    if (alihkan && beranda) router.replace(beranda);
+  }, [alihkan, beranda, router]);
+
   if (status === "offline") return <LayarOffline />;
-  if (!user) {
+  if (!user || alihkan) {
     return (
       <div className="grid min-h-screen place-items-center bg-canvas text-xs text-muted">
         Memeriksa sesi...
@@ -69,37 +101,13 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
   }
 
   const role = user.role;
-  const boleh = (item: NavItem) =>
-    APLIKASI[appName].roles.includes(role) && (!item.roles || item.roles.includes(role));
+  const boleh = (item: NavItem) => !item.roles || item.roles.includes(role);
   const halaman = groups.flatMap((g) => g.items).find((i) => i.href === pathname);
-  const diizinkan = halaman ? boleh(halaman) : APLIKASI[appName].roles.includes(role);
-  const aplikasi = (Object.keys(APLIKASI) as NamaAplikasi[]).filter((a) =>
-    APLIKASI[a].roles.includes(role),
-  );
-  const urlAsli = APLIKASI[appName].url;
+  const diizinkan = !halaman || boleh(halaman);
 
-  const toggleGroup = (title: string) =>
-    setCollapsed((prev) => ({ ...prev, [title]: !prev[title] }));
-
-  const filteredGroups = groups
-    .map((g) => ({
-      ...g,
-      items: g.items.filter(
-        (item) =>
-          boleh(item) &&
-          (!query.trim() ||
-            item.label.toLowerCase().includes(query.toLowerCase()) ||
-            item.desc?.toLowerCase().includes(query.toLowerCase())),
-      ),
-    }))
+  const menu = groups
+    .map((g) => ({ ...g, items: g.items.filter(boleh) }))
     .filter((g) => g.items.length > 0);
-
-  const initials = user.fullName
-    .split(" ")
-    .slice(0, 2)
-    .map((s) => s[0])
-    .join("")
-    .toUpperCase();
 
   return (
     <div className="min-h-screen bg-canvas text-ink lg:flex">
@@ -119,27 +127,28 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
       >
         {/* Brand */}
         <div className="flex h-[70px] shrink-0 items-center justify-between border-b border-line px-4">
-          <Link href="/" className="flex min-w-0 items-center gap-2.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-black/10 bg-white shadow-xs">
+          <Link href="/" className="flex min-w-0 items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-black/10 bg-white shadow-xs">
               <Image
                 src="/images/inspektorat.png"
                 alt="Inspektorat"
-                width={26}
-                height={30}
-                className="h-7 w-auto object-contain"
+                width={34}
+                height={40}
+                className="h-8 w-auto object-contain"
               />
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-base font-black tracking-[-0.035em] text-ink">
+              <span className="block truncate text-base font-bold tracking-[-0.035em] text-ink">
                 {appName}
               </span>
-              <span className="block truncate text-[10.5px] font-medium text-muted">
+              <span className="block truncate text-[11px] text-muted">
                 {appSubtitle}
               </span>
             </span>
           </Link>
           <button
             type="button"
+            aria-label="Tutup menu"
             className="rounded-lg p-1.5 text-muted hover:bg-brand-soft lg:hidden cursor-pointer"
             onClick={() => setSidebarOpen(false)}
           >
@@ -147,95 +156,55 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
           </button>
         </div>
 
-        {/* Menu Search */}
-        <div className="shrink-0 px-3 pt-3">
-          <div className="relative">
-            <Search size={14} className="pointer-events-none absolute left-3 top-2.5 text-muted" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari menu..."
-              className="h-9 w-full rounded-xl border border-line bg-canvas pl-8 pr-3 text-xs text-ink outline-none focus:border-brand"
-            />
-          </div>
-        </div>
+        <TabAplikasi aktif={appName} className="mx-3 mt-3 grid shrink-0 grid-cols-3 sm:hidden" />
 
-        {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
-          {filteredGroups.map((group) => {
-            const isClosed = collapsed[group.title] && !query.trim();
-            return (
-              <div key={group.title}>
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(group.title)}
-                  className="mb-1 flex w-full items-center justify-between px-2 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted hover:text-ink cursor-pointer"
-                >
-                  <span>{group.title}</span>
-                  {isClosed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
-                </button>
-                {!isClosed && (
-                  <ul className="space-y-0.5">
-                    {group.items.map((item) => {
-                      const active = pathname === item.href;
-                      return (
-                        <li key={item.href + item.label}>
-                          <Link
-                            href={item.href}
-                            onClick={() => setSidebarOpen(false)}
-                            className={`block rounded-xl border px-3 py-2 transition-all ${
-                              active
-                                ? "border-brand/35 bg-brand-soft text-ink shadow-[inset_3px_0_0_var(--brand)]"
-                                : "border-transparent text-ink/85 hover:border-line hover:bg-canvas hover:text-ink"
-                            }`}
-                          >
-                            <span
-                              className={`block text-[12.5px] leading-snug ${
-                                active ? "font-bold text-ink" : "font-semibold text-ink/90"
-                              }`}
-                            >
-                              {item.label}
-                              {item.contoh && (
-                                <span className="ml-1.5 rounded-full bg-amber-500/12 px-1.5 py-px text-[9.5px] font-bold text-amber-500">
-                                  contoh
-                                </span>
-                              )}
-                            </span>
-                            {item.desc && (
-                              <span
-                                className={`block truncate text-[10.5px] ${
-                                  active ? "text-ink/70" : "text-muted"
-                                }`}
-                              >
-                                {item.desc}
-                              </span>
-                            )}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
+        <nav aria-label="Navigasi utama" className="flex-1 overflow-y-auto px-3 py-4">
+          {menu.map((group) => (
+            <div key={group.title} className="mb-6 last:mb-0">
+              <p className="mb-2 px-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+                {group.title}
+              </p>
+              <ul className="space-y-1">
+                {group.items.map(({ href, label, icon: Icon }) => {
+                  const active = pathname === href;
+                  return (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        ref={active ? tampakkan : undefined}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => setSidebarOpen(false)}
+                        className={`group flex min-h-[42px] items-center gap-3 rounded-xl border px-3 text-[12.5px] font-medium text-ink transition-colors ${
+                          active
+                            ? "border-brand/35 bg-brand-soft shadow-[inset_3px_0_0_var(--brand)]"
+                            : "border-transparent opacity-90 hover:border-line hover:bg-canvas"
+                        }`}
+                      >
+                        <Icon aria-hidden className="shrink-0" size={18} strokeWidth={1.9} />
+                        <span className="min-w-0 flex-1 truncate">{label}</span>
+                        <ChevronRight
+                          aria-hidden
+                          size={15}
+                          className={`shrink-0 transition-opacity ${
+                            active ? "opacity-80" : "opacity-0 group-hover:opacity-70"
+                          }`}
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
-        {/* User Footer */}
-        <div className="shrink-0 border-t border-line p-3">
-          <div className="flex items-center gap-2.5 rounded-xl border border-line bg-canvas p-2.5">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-brand/30 bg-brand-soft text-xs font-extrabold text-brand">
-              {initials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-ink">
-                {user.fullName}
-              </p>
-              <p className="truncate text-[10.5px] text-muted">
-                {LABEL_PERAN[role]}
-                {user.irbanName ? ` · ${user.irbanName}` : ""}
-              </p>
-            </div>
+        <div className="shrink-0 border-t border-line p-4">
+          <div className="relative rounded-xl border border-line bg-canvas p-3">
+            <p className="truncate pr-8 text-sm font-semibold text-ink">{user.fullName}</p>
+            <p className="mt-1 truncate text-xs text-muted">{LABEL_PERAN[role]}</p>
+            {user.irbanName && (
+              <p className="mt-1 truncate text-[11px] text-brand">{user.irbanName}</p>
+            )}
             <button
               type="button"
               title="Keluar"
@@ -245,7 +214,7 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
                   toast.error("Belum berhasil keluar karena server tidak menjawab. Coba lagi."),
                 )
               }
-              className="rounded-lg p-1.5 text-muted hover:bg-rose-500/12 hover:text-rose-500 cursor-pointer"
+              className="absolute right-2.5 top-2.5 grid size-8 cursor-pointer place-items-center rounded-lg text-muted transition hover:bg-rose-500/12 hover:text-rose-500"
             >
               <LogOut size={15} />
             </button>
@@ -270,48 +239,23 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
               <Menu size={18} />
             </button>
 
-            {/* App Ecosystem Switcher */}
-            <div className="hidden items-center gap-1 rounded-xl border border-line bg-canvas p-1 sm:flex">
-              {aplikasi.map((nama) => {
-                const isCurrent = nama === appName;
-                return (
-                  <Link
-                    key={nama}
-                    href={berandaUntuk(nama, role)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
-                      isCurrent
-                        ? "bg-brand-soft text-brand border border-brand/30"
-                        : "text-muted hover:text-ink border border-transparent"
-                    }`}
-                  >
-                    {nama}
-                  </Link>
-                );
-              })}
-            </div>
+            <TabAplikasi aktif={appName} className="hidden sm:flex" />
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            {urlAsli && (
-              <a
-                href={urlAsli}
-                className="hidden items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-muted hover:border-brand hover:text-brand md:inline-flex"
-              >
-                Buka {appName} <ExternalLink size={13} />
-              </a>
-            )}
             <Link
               href="/"
               className="hidden rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-muted hover:border-brand hover:text-brand md:inline-flex"
             >
               Portal Publik
             </Link>
-            <ThemeSettingsButton />
+            <ThemeSettingsButton hanyaWarna />
+            <TombolMode />
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 py-6 sm:px-6 lg:py-8">
+        <main className="ea-isi mx-auto w-full max-w-[1728px] flex-1 px-4 py-6 sm:px-6 lg:py-[29px]">
           {status === "contoh" && (
             <p
               role="status"
@@ -321,23 +265,11 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
               data sebenarnya dan perubahan akan hilang.
             </p>
           )}
-          {diizinkan && halaman?.contoh && (
-            <p
-              role="status"
-              className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs"
-            >
-              <strong>Isi halaman ini masih contoh.</strong>{" "}
-              {appName === "e-Aurel"
-                ? "Modulnya belum dibangun di server."
-                : `Halaman ini belum mengambil data dari ${appName}.`}{" "}
-              Jangan dipakai sebagai rujukan.
-            </p>
-          )}
           {diizinkan ? (
             children
           ) : (
             <div className="ea-card max-w-xl p-6">
-              <h1 className="text-lg font-extrabold tracking-tight">
+              <h1 className="ea-judul">
                 Halaman ini di luar hak akses Anda
               </h1>
               <p className="mt-2 text-xs text-muted">
@@ -345,7 +277,7 @@ export function AppShell({ appName, appSubtitle, groups, children }: AppShellPro
                 akses ini.
               </p>
               <Link
-                href={berandaUntuk(aplikasi[0], role)}
+                href={berandaUntuk(role)}
                 className="mt-4 inline-block text-xs font-bold text-brand hover:underline"
               >
                 Kembali ke beranda

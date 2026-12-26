@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Pencil, UserPlus } from "lucide-react";
 import { ErrorNotice, MockNotice, TableStateRow } from "@/components/items/DataNotice";
 import { BButton, StatusBadge } from "@/components/items/UIPrimitives";
 import { namaIrban } from "@/constants/aplikasi";
@@ -15,17 +16,17 @@ export default function AdministrasiPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">Administrasi</p>
-          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">Pengguna</h1>
+          <p className="ea-eyebrow">Administrasi</p>
+          <h1 className="mt-1 ea-judul">Pengguna</h1>
           <p className="mt-1 max-w-2xl text-xs text-muted">
             Akun dan kata sandi berasal dari EGOV. Di sini diatur siapa yang boleh memakai e-Aurel,
             perannya, dan wilayah Irban yang bisa dilihat.
           </p>
         </div>
         <BButton onClick={() => setForm({ pengguna: null })} disabled={!result || result.isMock}>
-          Daftarkan akun
+          <UserPlus size={15} /> Daftarkan akun
         </BButton>
       </div>
 
@@ -35,16 +36,16 @@ export default function AdministrasiPage() {
       />
       <ErrorNotice error={error} onRetry={() => refetch()} />
 
-      <div className="ea-card overflow-x-auto p-4">
+      <div className="ea-card overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-xs">
           <thead>
-            <tr className="border-b border-line text-[10.5px] font-extrabold uppercase tracking-wider text-muted">
-              <th className="px-3 py-3.5">Username</th>
-              <th className="px-3 py-3.5">NIP</th>
-              <th className="px-3 py-3.5">Peran</th>
-              <th className="px-3 py-3.5">Wilayah</th>
-              <th className="px-3 py-3.5">Status</th>
-              <th className="px-3 py-3.5 text-right">Aksi</th>
+            <tr>
+              <th>Username</th>
+              <th>NIP</th>
+              <th>Peran</th>
+              <th>Wilayah</th>
+              <th>Status</th>
+              <th className="text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -53,31 +54,31 @@ export default function AdministrasiPage() {
             )}
             {items.map((u) => (
               <tr key={u.id}>
-                <td className="px-3 py-3.5 font-bold">
+                <td className="font-bold">
                   {u.username}
                   {u.nama_display && (
                     <span className="block font-normal text-muted">{u.nama_display}</span>
                   )}
                 </td>
-                <td className="px-3 py-3.5 font-mono">{u.nip ?? "–"}</td>
-                <td className="px-3 py-3.5">
+                <td className="font-mono">{u.nip ?? "–"}</td>
+                <td>
                   {PERAN_PENGGUNA.find((p) => p.id === u.role)?.nama ?? u.role}
                 </td>
-                <td className="px-3 py-3.5">{namaIrban(u.irban_id) || "Semua"}</td>
-                <td className="px-3 py-3.5">
+                <td>{namaIrban(u.irban_id) || "Semua"}</td>
+                <td>
                   <StatusBadge
                     label={u.is_active ? "Aktif" : "Nonaktif"}
                     tone={u.is_active ? "success" : "danger"}
                   />
                 </td>
-                <td className="px-3 py-3.5 text-right">
+                <td className="text-right">
                   <BButton
                     size="sm"
                     variant="secondary"
                     disabled={result?.isMock || !bolehAtur(u.role)}
                     onClick={() => setForm({ pengguna: u })}
                   >
-                    Ubah
+                    <Pencil size={13} /> Ubah
                   </BButton>
                 </td>
               </tr>

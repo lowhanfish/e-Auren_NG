@@ -1,10 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Settings } from "lucide-react";
+import { Moon, Palette, Settings, Sun } from "lucide-react";
 import { PALETTE_OPTIONS, useThemeStore } from "@/store/useThemeStore";
 
-export function ThemeSettingsButton() {
+/** Tombol yang sama dengan pengalih tema di SIPATUH dan Besti-Konsel. */
+export function TombolMode() {
+  const { mode, setMode } = useThemeStore();
+  const terang = mode === "light";
+  const label = terang ? "Aktifkan mode dark" : "Aktifkan mode light";
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={() => setMode(terang ? "dark" : "light")}
+      className="inline-flex h-[38px] shrink-0 cursor-pointer items-center gap-[7px] rounded-[11px] border border-line bg-brand-soft px-[11px] text-[11px] font-semibold text-brand"
+    >
+      {terang ? <Moon aria-hidden size={17} /> : <Sun aria-hidden size={17} />}
+      <span>{terang ? "Dark" : "Light"}</span>
+    </button>
+  );
+}
+
+/** `hanyaWarna` dipakai bila TombolMode sudah ada di sebelahnya. */
+export function ThemeSettingsButton({ hanyaWarna = false }: { hanyaWarna?: boolean }) {
+  const Ikon = hanyaWarna ? Palette : Settings;
   const { mode, palette, setMode, setPalette } = useThemeStore();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -24,15 +45,17 @@ export function ThemeSettingsButton() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Pengaturan tema dan warna"
-        title="Pengaturan tema & warna"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-brand-soft text-brand transition-colors hover:border-brand cursor-pointer"
+        aria-label={hanyaWarna ? "Nuansa warna" : "Pengaturan tema dan warna"}
+        title={hanyaWarna ? "Nuansa warna" : "Pengaturan tema & warna"}
+        className="inline-flex size-[38px] items-center justify-center rounded-[11px] border border-line bg-brand-soft text-brand transition-colors hover:border-brand cursor-pointer"
       >
-        <Settings size={16} className={open ? "rotate-45 transition-transform" : "transition-transform"} />
+        <Ikon size={16} />
       </button>
 
       {open && (
         <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-64 rounded-2xl border border-line bg-surface p-3.5 shadow-2xl">
+          {!hanyaWarna && (
+            <>
           <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
             Mode Tampilan
           </p>
@@ -52,6 +75,8 @@ export function ThemeSettingsButton() {
               </button>
             ))}
           </div>
+            </>
+          )}
 
           <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
             Nuansa Warna

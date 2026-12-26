@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Plus, Search, Trash2 } from "lucide-react";
+import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { BButton, ConfirmDeleteModal, StatusBadge } from "@/components/items/UIPrimitives";
 import { ErrorNotice, MockNotice } from "@/components/items/DataNotice";
+import { CariInput } from "@/components/items/CariInput";
 import { useAuthStore } from "@/store/useAuthStore";
 import { JdihFormModal } from "./components/JdihFormModal";
 import { useCreateJdih, useDeleteJdih, useJdihList } from "./hooks/useJdih";
@@ -29,13 +30,13 @@ export default function JdihPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-brand">
+          <p className="ea-eyebrow">
             Referensi &amp; Basis RAG
           </p>
-          <h1 className="mt-1 text-2xl font-black tracking-[-0.04em]">JDIH Pengawasan</h1>
+          <h1 className="mt-1 ea-judul">JDIH Pengawasan</h1>
           <p className="mt-1 text-xs text-muted">
-            Kumpulan regulasi pengawasan yang disiapkan sebagai knowledge base RAG untuk Gemini
-            Audit AI (Tahap 2).
+            Kumpulan regulasi pengawasan yang disiapkan sebagai knowledge base RAG untuk
+            AI Audit (Tahap 2).
           </p>
         </div>
         {canManage && (
@@ -48,18 +49,15 @@ export default function JdihPage() {
       <MockNotice show={data?.isMock} />
       <ErrorNotice error={error} onRetry={() => refetch()} />
 
-      <div className="relative w-full max-w-sm">
-        <Search size={14} className="pointer-events-none absolute left-3 top-3 text-muted" />
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label="Cari regulasi"
-          placeholder="Cari nomor, judul, jenis, atau tahun..."
-          className="h-9.5 w-full rounded-xl border border-line bg-surface pl-8 pr-3 text-xs text-ink outline-none focus:border-brand"
-        />
-      </div>
+      <CariInput
+        className="sm:max-w-sm"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        aria-label="Cari regulasi"
+        placeholder="Cari nomor, judul, jenis, atau tahun..."
+      />
 
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {items.length === 0 && !error && (
           <p className="ea-card p-8 text-center text-xs text-muted">
             {isPending ? "Memuat data..." : "Tidak ada regulasi yang cocok."}
@@ -70,12 +68,12 @@ export default function JdihPage() {
             key={r.id}
             className="ea-card flex flex-wrap items-center justify-between gap-3 p-4"
           >
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[min(100%,16rem)] flex-1">
               <p className="font-mono text-xs font-bold text-brand">{r.nomor_peraturan}</p>
               <p className="mt-0.5 text-sm font-bold text-ink">{r.judul}</p>
               {r.ringkasan && <p className="mt-1 text-xs text-muted">{r.ringkasan}</p>}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <StatusBadge label={r.jenis} />
               {r.status_berlaku !== "Berlaku" && (
                 <StatusBadge label={r.status_berlaku} tone="warning" />
@@ -94,13 +92,12 @@ export default function JdihPage() {
               )}
               {canManage && (
                 <BButton
-                  variant="ghost"
+                  variant="hapus"
                   size="sm"
                   aria-label={`Hapus ${r.nomor_peraturan}`}
-                  className="hover:text-rose-500"
                   onClick={() => setDeleting(r)}
                 >
-                  <Trash2 size={13} />
+                  <Trash2 size={13} /> Hapus
                 </BButton>
               )}
             </div>
