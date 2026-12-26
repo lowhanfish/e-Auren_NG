@@ -150,6 +150,51 @@ async def resolve_current_identity(
     return identitas | {k: profil[k] for k in ("nama", "jabatan", "unit_kerja") if profil.get(k)}
 
 
+class AksesDitolakException(ForbiddenException):
+    """Kata sandi benar, tetapi akunnya tidak punya hak akses di e-Aurel."""
+
+    def __init__(self, message: str, akun: EgovUser) -> None:
+        super().__init__(message)
+        self.akun = akun
+
+
+async def buka_akses(
+    egov_user: EgovUser, eaurel_session: AsyncSession, simpeg_session: AsyncSession | None
+) -> UserProfileDTO:
+    """Profil pengguna bila akun EGOV-nya memang diberi hak akses di e-Aurel."""
+    access_stmt = select(UserAccess).where(UserAccess.egov_user_id == str(egov_user.id))
+    access = (await eaurel_session.execute(access_stmt)).scalar_one_or_none()
+    if access is None:
+        raise ForbiddenException(
+            message="Akun EGOV Anda benar, tetapi belum diberi hak akses di e-Aurel. "
+            "Hubungi admin Inspektorat."
+        )
+    if not access.is_active:
+        raise ForbiddenException(
+            message="Akun Anda dinonaktifkan di e-Aurel. Hubungi admin Inspektorat."
+        )
+
+    # Keterangan username di data hak akses mengikuti EGOV
+    if (access.username, access.nip) != (egov_user.username, egov_user.nama_nip):
+        access.username, access.nip = egov_user.username, egov_user.nama_nip
+        await eaurel_session.commit()
+        await eaurel_session.refresh(access)
+
+    profile = await _fetch_simpeg_profile(simpeg_session, egov_user.nama_nip)
+    return UserProfileDTO(
+        id=access.id,
+        egov_user_id=str(egov_user.id),
+        username=egov_user.username,
+        nama=profile.get("nama") or access.nama_display or egov_user.username,
+        nip=egov_user.nama_nip,
+        role=access.role,
+        irban_id=access.irban_id,
+        jabatan=profile.get("jabatan"),
+        unit_kerja=profile.get("unit_kerja") or egov_user.unit_kerja,
+        instansi=profile.get("instansi"),
+    )
+
+
 async def authenticate_user(
     *,
     identifier: str,
@@ -190,40 +235,10 @@ async def authenticate_user(
                     )
                     raise UnauthorizedException(message="Username/NIP atau kata sandi salah.")
 
-                access_stmt = select(UserAccess).where(UserAccess.egov_user_id == str(egov_user.id))
-                access = (await eaurel_session.execute(access_stmt)).scalar_one_or_none()
-                if access is None:
-                    raise ForbiddenException(
-                        message="Akun EGOV Anda benar, tetapi belum diberi hak akses di e-Aurel. "
-                        "Hubungi admin Inspektorat."
-                    )
-                if not access.is_active:
-                    raise ForbiddenException(
-                        message="Akun Anda dinonaktifkan di e-Aurel. Hubungi admin Inspektorat."
-                    )
-
-                # Keterangan username di data hak akses mengikuti EGOV
-                if (access.username, access.nip) != (egov_user.username, egov_user.nama_nip):
-                    access.username, access.nip = egov_user.username, egov_user.nama_nip
-                    await eaurel_session.commit()
-                    await eaurel_session.refresh(access)
-
-                profile = await _fetch_simpeg_profile(simpeg_session, egov_user.nama_nip)
-                return (
-                    UserProfileDTO(
-                        id=access.id,
-                        egov_user_id=str(egov_user.id),
-                        username=egov_user.username,
-                        nama=profile.get("nama") or access.nama_display or egov_user.username,
-                        nip=egov_user.nama_nip,
-                        role=access.role,
-                        irban_id=access.irban_id,
-                        jabatan=profile.get("jabatan"),
-                        unit_kerja=profile.get("unit_kerja") or egov_user.unit_kerja,
-                        instansi=profile.get("instansi"),
-                    ),
-                    "egov",
-                )
+                try:
+                    return await buka_akses(egov_user, eaurel_session, simpeg_session), "egov"
+                except ForbiddenException as exc:
+                    raise AksesDitolakException(exc.message, egov_user) from exc
         except (UnauthorizedException, ForbiddenException):
             raise
         except Exception as exc:

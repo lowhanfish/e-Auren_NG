@@ -4,9 +4,11 @@ from collections.abc import AsyncIterator
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.api.deps import get_db_egov, get_db_simpeg
+from app.core.config import settings
 from app.core.security import hash_password
 from app.db.base import EgovBase, SimpegBase
 from app.models.eaurel.auth import UserAccess
@@ -135,3 +137,79 @@ async def test_administrator_modul_hanya_mengatur_pengguna_biasa(
 
     # Hanya mengurus pengguna, bukan data pengawasan
     assert (await client.get("/api/v1/pkpt")).status_code == 403
+
+
+async def test_login_bersama(
+    client: AsyncClient,
+    db_session: AsyncSession,
+    pegawai: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "sso_secret", "rahasia-uji-yang-panjangnya-cukup-32")
+    sso, refresh = "/api/v1/auth/sso", "/api/v1/auth/refresh"
+    db_session.add(UserAccess(egov_user_id="adm", username="admin_uji", role="superadmin"))
+    await db_session.commit()
+
+    async def masuk(identifier: str, password: str) -> str:
+        await client.post(LOGIN, json={"identifier": identifier, "password": password})
+        return str(client.cookies["konsel_sso"])
+
+    assert (await client.post(sso)).status_code == 401
+    token = await masuk("admin_uji", "admin")
+
+    # Datang dari aplikasi lain: hanya membawa login bersama
+    client.cookies.clear()
+    client.cookies.set("konsel_sso", token)
+    sesi = await client.post(sso)
+    assert sesi.json()["data"]["user"]["role"] == "superadmin"
+    assert (await client.get("/api/v1/auth/me")).status_code == 200
+    assert (await client.post(refresh)).status_code == 200
+
+    # Keluar di aplikasi lain menghapus login bersama, dan sesi di sini tidak bisa diperpanjang
+    client.cookies.delete("konsel_sso")
+    assert (await client.post(refresh)).status_code == 401
+
+    # Token palsu, kata sandi diganti, dan akun tanpa hak akses
+    client.cookies.set("konsel_sso", token[:-4] + "AAAA")
+    assert (await client.post(sso)).status_code == 401
+    akun = await pegawai.get(EgovUser, "adm")
+    assert akun is not None
+    akun.password = hash_password("diganti")
+    await pegawai.commit()
+    client.cookies.clear()
+    client.cookies.set("konsel_sso", token)
+    assert (await client.post(sso)).status_code == 401
+
+    client.cookies.clear()
+    db_session.add(UserAccess(egov_user_id="abc123xyz", username="pegawai", role="auditor"))
+    await db_session.commit()
+    token = await masuk("pegawai", "uji")
+    akses = (
+        await db_session.execute(select(UserAccess).filter_by(username="pegawai"))
+    ).scalar_one()
+    akses.is_active = False
+    await db_session.commit()
+    client.cookies.clear()
+    client.cookies.set("konsel_sso", token)
+    assert (await client.post(sso)).status_code == 403
+
+    # Tanpa hak di e-Aurel pun login bersama terpasang, karena haknya mungkin ada di aplikasi lain
+    client.cookies.clear()
+    ditolak = await client.post(LOGIN, json={"identifier": "pegawai", "password": "uji"})
+    assert ditolak.status_code == 403
+    assert "konsel_sso" in client.cookies
+    assert "eaurel_access_token" not in client.cookies
+    client.cookies.clear()
+    await client.post(LOGIN, json={"identifier": "pegawai", "password": "salah"})
+    assert "konsel_sso" not in client.cookies
+
+
+async def test_batas_login_gagal(client: AsyncClient, pegawai: AsyncSession) -> None:
+    async def login(identifier: str, password: str) -> int:
+        isi = {"identifier": identifier, "password": password}
+        return (await client.post(LOGIN, json=isi)).status_code
+
+    assert [await login("pegawai", "salah") for _ in range(10)] == [401] * 10
+    assert await login("pegawai", "uji") == 429
+    # Akun lain dari kantor yang sama tetap bisa mencoba
+    assert await login("akun_lain", "salah") == 401

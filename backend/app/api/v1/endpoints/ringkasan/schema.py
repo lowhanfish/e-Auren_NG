@@ -41,6 +41,11 @@ class PenyerapanSpj(BaseModel):
     persen: float
 
 
+class TrenPkpt(BaseModel):
+    bulan: int
+    persen: float
+
+
 class AktivitasItem(BaseModel):
     id: str
     judul: str
@@ -49,17 +54,32 @@ class AktivitasItem(BaseModel):
     status: str
 
 
-class TriwulanItem(BaseModel):
+StatusLaporan = Literal["Draf", "Siap Kirim", "Disampaikan"]
+
+
+class AngkaTriwulan(BaseModel):
+    surat_tugas: int = 0
+    spj: int = 0
+    pagu: float = 0
+    realisasi: float = 0
+
+
+class TriwulanItem(AngkaTriwulan):
     triwulan: int
-    surat_tugas: int
-    spj: int
-    pagu: float
-    realisasi: float
+    status: StatusLaporan = "Draf"
+    disampaikan_pada: datetime | None = None
+    disampaikan_oleh: str | None = None
+    berubah: bool = False
+
+
+class StatusLaporanInput(BaseModel):
+    status: StatusLaporan
 
 
 class DashboardSummary(BaseModel):
     tahun: int
     pkpt: RingkasanPkpt
+    tren_pkpt: list[TrenPkpt]
     draft_ai: int
     penyerapan_spj: list[PenyerapanSpj]
     aktivitas: list[AktivitasItem]

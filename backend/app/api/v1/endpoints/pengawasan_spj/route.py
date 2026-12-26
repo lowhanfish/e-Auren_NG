@@ -2,10 +2,9 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import AuthenticatedUser, get_db_eaurel, require_roles
+from app.api.deps import AuthenticatedUser, get_db_eaurel, pastikan_wilayah, require_roles, wilayah
 from app.api.v1.endpoints.pengawasan_spj.schema import SpjCreate, SpjResponse, SpjUpdate
 from app.core.csrf import verify_csrf
-from app.core.exceptions import NotFoundException
 from app.global_schemas.response import ApiListResponse, ApiResponse, PaginationMeta
 from app.models.eaurel.operational import PengawasanSpj
 from app.services.crud_service import CRUDBase
@@ -66,6 +65,7 @@ async def create_spj(
     db: AsyncSession = Depends(get_db_eaurel),
 ) -> ApiResponse[SpjResponse]:
     data = payload.model_dump()
+    data["irban_id"] = wilayah(user) or payload.irban_id
     data["created_by"] = user.username
     data["updated_by"] = user.username
     item = await spj_crud.create(
@@ -91,9 +91,7 @@ async def update_spj(
     user: AuthenticatedUser = Depends(require_roles("superadmin", "admin_irban", "auditor")),
     db: AsyncSession = Depends(get_db_eaurel),
 ) -> ApiResponse[SpjResponse]:
-    item = await spj_crud.get(db, spj_id)
-    if item is None:
-        raise NotFoundException(message="Dokumen SPJ tidak ditemukan.")
+    item = pastikan_wilayah(await spj_crud.get(db, spj_id), user, "Dokumen SPJ tidak ditemukan.")
     data = payload.model_dump(exclude_unset=True)
     data["updated_by"] = user.username
     updated = await spj_crud.update(db, db_obj=item, obj_in=data)

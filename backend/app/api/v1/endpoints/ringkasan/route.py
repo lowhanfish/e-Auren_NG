@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Path, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import AuthenticatedUser, get_db_eaurel, require_roles
@@ -8,12 +8,16 @@ from app.api.v1.endpoints.ringkasan.schema import (
     AnalisisTemuanSummary,
     DashboardSummary,
     LaporanBerkalaSummary,
+    StatusLaporanInput,
+    TriwulanItem,
 )
 from app.api.v1.endpoints.ringkasan.service import (
     get_analisis_temuan,
     get_dashboard,
     get_laporan_berkala,
+    ubah_status_laporan,
 )
+from app.core.csrf import verify_csrf
 from app.global_schemas.response import ApiResponse
 
 router = APIRouter(tags=["Ringkasan Lintas Aplikasi (Read-Only)"])
@@ -53,6 +57,27 @@ async def laporan_berkala_summary(
         statusCode=status.HTTP_200_OK,
         message="Ringkasan laporan berkala berhasil dimuat.",
         data=await get_laporan_berkala(db, tahun=tahun, irban_id=irban_id),
+    )
+
+
+@router.put(
+    "/laporan-berkala/{tahun}/{triwulan}/status",
+    response_model=ApiResponse[TriwulanItem],
+    dependencies=[Depends(verify_csrf)],
+)
+async def ubah_status(
+    payload: StatusLaporanInput,
+    tahun: int = Path(ge=2020, le=2035),
+    triwulan: int = Path(ge=1, le=4),
+    user: AuthenticatedUser = Depends(require_roles("superadmin")),
+    db: AsyncSession = Depends(get_db_eaurel),
+) -> ApiResponse[TriwulanItem]:
+    return ApiResponse(
+        statusCode=status.HTTP_200_OK,
+        message=f"Laporan Triwulan {triwulan} berstatus {payload.status}.",
+        data=await ubah_status_laporan(
+            db, tahun=tahun, triwulan=triwulan, status=payload.status, user=user
+        ),
     )
 
 

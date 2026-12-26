@@ -4,23 +4,31 @@ from datetime import UTC, date, datetime
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import AuthenticatedUser
 from app.api.v1.endpoints.ringkasan.schema import (
     AktivitasItem,
     AnalisisTemuanSummary,
+    AngkaTriwulan,
     DashboardSummary,
     JumlahItem,
     LaporanBerkalaSummary,
     PenyerapanSpj,
     RingkasanPkpt,
+    StatusLaporan,
     SumberBesti,
     SumberSipatuh,
+    TrenPkpt,
     TriwulanItem,
 )
+from app.core.exceptions import ConflictException
+from app.db.transaction import commit_or_raise_unique_conflict
 from app.models.eaurel.operational import (
     AgendaSuratTugas,
     AuditAiHasil,
+    LaporanTriwulan,
     PengawasanSpj,
     PkptKegiatan,
+    PkptRealisasi,
 )
 from app.services.integrations import besti_client, sipatuh_client
 from app.services.integrations.http_client import IntegrationError
@@ -75,6 +83,39 @@ async def _ringkasan_pkpt(db: AsyncSession, tahun: int, irban_id: str | None) ->
         per_jenis=await per(PkptKegiatan.jenis),
         per_status=await per(PkptKegiatan.status),
     )
+
+
+async def _tren_pkpt(db: AsyncSession, tahun: int, irban_id: str | None) -> list[TrenPkpt]:
+    """Rata-rata realisasi semua kegiatan di akhir tiap bulan, sejak pencatatan pertama."""
+    filters = [PkptKegiatan.tahun == tahun]
+    if irban_id:
+        filters.append(PkptKegiatan.irban_id == irban_id)
+    kegiatan = set((await db.execute(select(PkptKegiatan.id).where(*filters))).scalars())
+    riwayat = (
+        await db.execute(
+            select(PkptRealisasi.pkpt_id, PkptRealisasi.tanggal, PkptRealisasi.realisasi)
+            .join(PkptKegiatan, PkptKegiatan.id == PkptRealisasi.pkpt_id)
+            .where(*filters, PkptRealisasi.tanggal <= date(tahun, 12, 31))
+            .order_by(PkptRealisasi.tanggal)
+        )
+    ).all()
+    hari_ini = date.today()
+    akhir = 12 if hari_ini.year > tahun else hari_ini.month if hari_ini.year == tahun else 0
+    if not riwayat:
+        return []
+    pertama = riwayat[0].tanggal
+    awal = pertama.month if pertama.year == tahun else 1
+
+    tren = []
+    for bulan in range(awal, akhir + 1):
+        # Riwayat terurut tanggal, jadi nilai terakhir per kegiatan yang tersisa
+        terakhir = {
+            r.pkpt_id: r.realisasi
+            for r in riwayat
+            if (r.tanggal.year, r.tanggal.month) <= (tahun, bulan)
+        }
+        tren.append(TrenPkpt(bulan=bulan, persen=round(sum(terakhir.values()) / len(kegiatan), 1)))
+    return tren
 
 
 async def _spj_per_bulan(
@@ -153,6 +194,7 @@ async def get_dashboard(db: AsyncSession, *, tahun: int, irban_id: str | None) -
     return DashboardSummary(
         tahun=tahun,
         pkpt=pkpt,
+        tren_pkpt=await _tren_pkpt(db, tahun, irban_id),
         draft_ai=draft_ai,
         penyerapan_spj=[
             PenyerapanSpj(
@@ -169,29 +211,106 @@ async def get_dashboard(db: AsyncSession, *, tahun: int, irban_id: str | None) -
     )
 
 
-async def get_laporan_berkala(
-    db: AsyncSession, *, tahun: int, irban_id: str | None
-) -> LaporanBerkalaSummary:
-    triwulan = [
-        TriwulanItem(triwulan=n, surat_tugas=0, spj=0, pagu=0, realisasi=0) for n in range(1, 5)
-    ]
+async def _angka_triwulan(
+    db: AsyncSession, tahun: int, irban_id: str | None
+) -> list[AngkaTriwulan]:
+    angka = [AngkaTriwulan() for _ in range(4)]
     st_stmt = select(AgendaSuratTugas.tanggal_st).where(
         AgendaSuratTugas.tanggal_st.between(date(tahun, 1, 1), date(tahun, 12, 31))
     )
     if irban_id:
         st_stmt = st_stmt.where(AgendaSuratTugas.irban_id == irban_id)
     for tanggal in (await db.execute(st_stmt)).scalars():
-        triwulan[(tanggal.month - 1) // 3].surat_tugas += 1
+        angka[(tanggal.month - 1) // 3].surat_tugas += 1
 
     for periode, jumlah, pagu, real in await _spj_per_bulan(db, tahun, irban_id):
         bulan = int(periode[5:7])
         if not 1 <= bulan <= 12:
             continue
-        item = triwulan[(bulan - 1) // 3]
+        item = angka[(bulan - 1) // 3]
         item.spj += jumlah
         item.pagu += pagu
         item.realisasi += real
+    return angka
 
+
+async def _triwulan(db: AsyncSession, tahun: int, irban_id: str | None) -> list[TriwulanItem]:
+    laporan = {
+        baris.triwulan: baris
+        for baris in (
+            await db.execute(select(LaporanTriwulan).where(LaporanTriwulan.tahun == tahun))
+        ).scalars()
+    }
+    hasil = []
+    for n, angka in enumerate(await _angka_triwulan(db, tahun, irban_id), start=1):
+        baris = laporan.get(n)
+        if baris is None:
+            hasil.append(TriwulanItem(triwulan=n, **angka.model_dump()))
+            continue
+        tampil = angka
+        # Angka yang disampaikan mencakup semua wilayah, jadi tidak dipakai untuk satu Irban
+        if baris.angka_json and irban_id is None:
+            tampil = AngkaTriwulan.model_validate_json(baris.angka_json)
+        hasil.append(
+            TriwulanItem(
+                triwulan=n,
+                status=baris.status,
+                disampaikan_pada=_utc(baris.disampaikan_pada) if baris.disampaikan_pada else None,
+                disampaikan_oleh=baris.disampaikan_oleh,
+                berubah=tampil != angka,
+                **tampil.model_dump(),
+            )
+        )
+    return hasil
+
+
+_BOLEH_KE: dict[str, set[str]] = {
+    "Draf": {"Siap Kirim"},
+    "Siap Kirim": {"Draf", "Disampaikan"},
+    "Disampaikan": {"Draf"},
+}
+
+
+async def ubah_status_laporan(
+    db: AsyncSession, *, tahun: int, triwulan: int, status: StatusLaporan, user: AuthenticatedUser
+) -> TriwulanItem:
+    if date(tahun, triwulan * 3 - 2, 1) > date.today():
+        raise ConflictException(message="Triwulan ini belum dimulai.")
+    baris = (
+        await db.execute(
+            select(LaporanTriwulan).where(
+                LaporanTriwulan.tahun == tahun, LaporanTriwulan.triwulan == triwulan
+            )
+        )
+    ).scalar_one_or_none()
+    sekarang = baris.status if baris else "Draf"
+    if status not in _BOLEH_KE[sekarang]:
+        raise ConflictException(
+            message=f"Laporan berstatus {sekarang} tidak bisa langsung menjadi {status}."
+        )
+    if baris is None:
+        baris = LaporanTriwulan(tahun=tahun, triwulan=triwulan, created_by=user.username)
+        db.add(baris)
+    disampaikan = status == "Disampaikan"
+    baris.status = status
+    baris.updated_by = user.username
+    baris.disampaikan_pada = datetime.now(UTC) if disampaikan else None
+    baris.disampaikan_oleh = user.nama if disampaikan else None
+    baris.angka_json = (
+        (await _angka_triwulan(db, tahun, None))[triwulan - 1].model_dump_json()
+        if disampaikan
+        else None
+    )
+    await commit_or_raise_unique_conflict(
+        db, conflict_message="Status laporan baru saja diubah orang lain. Muat ulang halaman."
+    )
+    return (await _triwulan(db, tahun, None))[triwulan - 1]
+
+
+async def get_laporan_berkala(
+    db: AsyncSession, *, tahun: int, irban_id: str | None
+) -> LaporanBerkalaSummary:
+    triwulan = await _triwulan(db, tahun, irban_id)
     pkpt = await _ringkasan_pkpt(db, tahun, irban_id)
     sipatuh, besti = await asyncio.gather(_sumber_sipatuh(tahun, irban_id), _sumber_besti())
     return LaporanBerkalaSummary(

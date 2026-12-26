@@ -1,8 +1,8 @@
 """Agregasi LHP, temuan, dan TLHP dari SIPATUH (read-only).
 
 Memakai GET /reports/summary, /lhp, /surat-peringatan, dan /irban milik SIPATUH.
-Semuanya dilindungi JWT, jadi e-Aurel memerlukan SIPATUH_SERVICE_TOKEN: token akses
-ber-role BUPATI (read-only) yang diterbitkan oleh pengelola SIPATUH.
+Dipanggil dengan SIPATUH_API_KEY, yaitu nilai INTEGRASI_API_KEY di SIPATUH, yang hanya
+membuka empat alamat baca tersebut.
 """
 
 import re
@@ -62,7 +62,7 @@ async def _get(path: str, params: dict[str, str] | None = None) -> object:
         settings.sipatuh_api_url,
         path,
         params=params,
-        bearer_token=settings.sipatuh_service_token,
+        api_key=settings.sipatuh_api_key,
     )
 
 
@@ -84,8 +84,8 @@ async def _resolve_irban_id(irban_id: str) -> str:
 
 
 async def _params(tahun: int, irban_id: str | None) -> dict[str, str]:
-    if not settings.sipatuh_service_token:
-        raise IntegrationError("belum_dikonfigurasi", "Token layanan SIPATUH belum diisi.")
+    if not settings.sipatuh_api_key:
+        raise IntegrationError("belum_dikonfigurasi", "Kunci API SIPATUH belum diisi.")
     params = {"tahun": str(tahun)}
     if irban_id:
         params["irban_id"] = await _resolve_irban_id(irban_id)

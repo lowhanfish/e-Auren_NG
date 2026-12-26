@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +25,8 @@ class Settings(BaseSettings):
     eaurel_database_url: str = "sqlite+aiosqlite:///./eaurel_dev.db"
     egov_database_url: str = ""
     simpeg_database_url: str = ""
+    # ID "Inspektorat Daerah" di tabel instansi SIMPEG, untuk halaman Pegawai
+    simpeg_instansi_id: str = "i33wtjx0k2hcfnm6"
 
     # Auth & Demo mode (development only)
     allow_demo_auth: bool = True
@@ -36,11 +39,15 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
 
+    # Login bersama; nilainya sama persis di SIPATUH dan Besti-Konsel, kosong berarti mati
+    sso_secret: str = ""
+    sso_cookie_domain: str = ""
+
     # Internal service-to-service integration
     internal_api_key: str = "change-me-internal-service-key"
     sipatuh_api_url: str = ""
     besti_api_url: str = ""
-    sipatuh_service_token: str = ""
+    sipatuh_api_key: str = ""
     integration_timeout_seconds: float = 5.0
 
     # Gemini AI Hybrid Audit
@@ -49,6 +56,13 @@ class Settings(BaseSettings):
 
     # Uploads
     upload_dir: str = "./uploads"
+
+    @field_validator("sso_secret")
+    @classmethod
+    def _sso_secret_cukup_panjang(cls, nilai: str) -> str:
+        if nilai and len(nilai) < 32:
+            raise ValueError("SSO_SECRET minimal 32 karakter")
+        return nilai
 
     @property
     def is_production(self) -> bool:

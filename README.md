@@ -30,7 +30,7 @@ Seluruh rancangan arsitektur, peta kepemilikan data (*Single Source of Truth*), 
 e-Auren_NG/
 ├── docs/
 │   └── ARCHITECTURE.md    # Blueprint lengkap portal, integrasi, FE/BE, dan Gemini AI
-├── frontend/              # Next.js App Router: (landing), (auth), eaurel/, sipatuh/, besti-konsel/
+├── frontend/              # Next.js App Router: (landing), (auth), eaurel/
 └── backend/               # FastAPI modular per fitur: route.py, schema.py, service.py
 ```
 
@@ -43,13 +43,8 @@ e-Auren_NG/
 3. **Besti-Konsel** adalah sumber kebenaran untuk **SKBT** dan menarik status temuan Inspektorat secara *read-only* dari **SIPATUH**.
 4. **Login terpusat** mengikuti standar **SIPATUH** (`egov` + `simpeg` + JWT `HttpOnly` cookie + CSRF); akun **Non-ASN** tetap diisolasi khusus untuk pengajuan SKBT di `Besti-Konsel`.
 
-## 🔗 Tautan ke Aplikasi Asli
+## Satu Alamat
 
-Portal hanya membaca data SIPATUH dan Besti-Konsel. Untuk menampilkan tombol ke aplikasi aslinya (menambah LHP, mengajukan SKBT, mendaftar akun non-ASN), isi di `frontend/.env.local`:
-
-```bash
-NEXT_PUBLIC_SIPATUH_URL=https://alamat-sipatuh
-NEXT_PUBLIC_BESTI_URL=https://alamat-besti-konsel
-```
+SIPATUH dan Besti-Konsel dibuka dari alamat portal ini, di `/sipatuh` dan `/besti-konsel`. Pengaturannya ada di `frontend/.env.example` dan dijelaskan di bagian akhir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Status tiap modul ada di bagian akhir [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

@@ -7,7 +7,7 @@ from app.core.config import settings
 # Prefixed cookie names so e-Aurel never collides with SIPATUH/Besti-Konsel on localhost
 ACCESS_TOKEN_COOKIE = "eaurel_access_token"
 REFRESH_TOKEN_COOKIE = "eaurel_refresh_token"
-CSRF_TOKEN_COOKIE = "csrf_token"
+CSRF_TOKEN_COOKIE = "eaurel_csrf_token"
 
 
 def set_auth_cookies(

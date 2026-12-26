@@ -1,9 +1,18 @@
-from sqlalchemy import func, or_, select
+from datetime import date
+
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import AuthenticatedUser, pastikan_wilayah
 from app.api.v1.endpoints.pkpt.schema import PkptCreate, PkptUpdate
 from app.core.exceptions import NotFoundException
-from app.models.eaurel.operational import PkptKegiatan
+from app.db.base import generate_uuid
+from app.models.eaurel.operational import (
+    AgendaSuratTugas,
+    KebutuhanPengawasan,
+    PkptKegiatan,
+    PkptRealisasi,
+)
 from app.services.crud_service import CRUDBase
 
 pkpt_crud = CRUDBase(PkptKegiatan)
@@ -16,6 +25,7 @@ async def list_pkpt(
     jenis: str | None = None,
     tahun: int | None = None,
     irban_id: str | None = None,
+    dengan_bersama: bool = False,
     skip: int = 0,
     limit: int = 100,
 ) -> tuple[int, list[PkptKegiatan]]:
@@ -28,7 +38,8 @@ async def list_pkpt(
     if jenis and jenis != "Semua":
         filters.append(PkptKegiatan.jenis == jenis)
     if irban_id:
-        filters.append(PkptKegiatan.irban_id == irban_id)
+        milik = PkptKegiatan.irban_id == irban_id
+        filters.append(or_(milik, PkptKegiatan.irban_id.is_(None)) if dengan_bersama else milik)
     if search:
         q = f"%{search.strip()}%"
         filters.append(
@@ -59,12 +70,41 @@ async def get_pkpt_or_404(db: AsyncSession, pkpt_id: str) -> PkptKegiatan:
     return item
 
 
+async def pastikan_pkpt(db: AsyncSession, pkpt_id: str | None, user: AuthenticatedUser) -> None:
+    """Rujukan PKPT dari modul lain harus ada dan terjangkau penggunanya."""
+    if pkpt_id:
+        item = await get_pkpt_or_404(db, pkpt_id)
+        if item.irban_id:
+            pastikan_wilayah(item, user, "Kegiatan PKPT tidak ditemukan.")
+
+
+async def _catat_realisasi(
+    db: AsyncSession, pkpt_id: str, realisasi: int, actor: str | None
+) -> None:
+    """Ikut transaksi pemanggil; perubahan kedua di hari yang sama menimpa yang pertama."""
+    hari_ini = date.today()
+    baris = (
+        await db.execute(
+            select(PkptRealisasi).where(
+                PkptRealisasi.pkpt_id == pkpt_id, PkptRealisasi.tanggal == hari_ini
+            )
+        )
+    ).scalar_one_or_none()
+    if baris is None:
+        baris = PkptRealisasi(pkpt_id=pkpt_id, tanggal=hari_ini, created_by=actor)
+        db.add(baris)
+    baris.realisasi = realisasi
+    baris.updated_by = actor
+
+
 async def create_pkpt(
     db: AsyncSession, payload: PkptCreate, *, actor: str | None = None
 ) -> PkptKegiatan:
     data = payload.model_dump()
     data["created_by"] = actor
     data["updated_by"] = actor
+    data["id"] = generate_uuid()
+    await _catat_realisasi(db, data["id"], payload.realisasi, actor)
     return await pkpt_crud.create(db, obj_in=data)
 
 
@@ -74,9 +114,15 @@ async def update_pkpt(
     item = await get_pkpt_or_404(db, pkpt_id)
     data = payload.model_dump(exclude_unset=True)
     data["updated_by"] = actor
+    if data.get("realisasi") is not None and data["realisasi"] != item.realisasi:
+        await _catat_realisasi(db, pkpt_id, data["realisasi"], actor)
     return await pkpt_crud.update(db, db_obj=item, obj_in=data)
 
 
 async def delete_pkpt(db: AsyncSession, pkpt_id: str) -> None:
     item = await get_pkpt_or_404(db, pkpt_id)
+    await db.execute(delete(PkptRealisasi).where(PkptRealisasi.pkpt_id == pkpt_id))
+    # SQLite tidak menjalankan ON DELETE SET NULL; tanpa ini perujuknya tidak bisa diubah lagi
+    for model in (AgendaSuratTugas, KebutuhanPengawasan):
+        await db.execute(update(model).where(model.pkpt_id == pkpt_id).values(pkpt_id=None))
     await pkpt_crud.remove(db, db_obj=item)

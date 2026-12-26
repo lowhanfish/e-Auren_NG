@@ -36,14 +36,14 @@ async def get_json(
     path: str,
     *,
     params: dict[str, Any] | None = None,
-    bearer_token: str | None = None,
+    api_key: str | None = None,
 ) -> Any:
     if not base_url:
         raise IntegrationError("belum_dikonfigurasi", f"Alamat API {layanan} belum diisi.")
 
     headers = {"Accept": "application/json"}
-    if bearer_token:
-        headers["Authorization"] = f"Bearer {bearer_token}"
+    if api_key:
+        headers["X-API-Key"] = api_key
 
     try:
         async with build_client() as client:

@@ -50,13 +50,9 @@ Client ada di `app/services/integrations/` dan hanya melakukan `GET`. Bila sumbe
 ringkasan tetap menjawab 200 dengan `status` sumber selain `terhubung` dan `data: null`.
 
 - **Besti-Konsel** — `GET /publish/stats` (publik, hanya angka agregat). Cukup isi `BESTI_API_URL`.
-- **SIPATUH** — `GET /reports/summary` dan `GET /irban`. Keduanya memerlukan JWT, jadi isi
-  `SIPATUH_API_URL` dan `SIPATUH_SERVICE_TOKEN`. Pengelola SIPATUH dapat menerbitkan token ber-role
-  `BUPATI` (read-only) dari folder `backend` SIPATUH:
+- **SIPATUH** — `GET /reports/summary`, `/lhp`, `/surat-peringatan`, dan `/irban`. Isi `SIPATUH_API_URL`
+  dan `SIPATUH_API_KEY`; nilainya sama dengan `INTEGRASI_API_KEY` di backend SIPATUH. Kunci itu hanya
+  membuka endpoint baca yang bertanda `@IzinkanIntegrasi()`.
 
-```bash
-node --env-file=.env -e "console.log(require('jsonwebtoken').sign({sub:'svc-eaurel',egov_user_id:'svc-eaurel',role:'BUPATI',irban_id:null,nama:'Layanan e-Aurel',nip:null,type:'access'},process.env.JWT_ACCESS_SECRET,{expiresIn:'90d'}))"
-```
-
-Token harus diperbarui sebelum masa berlakunya habis. Admin Irban dan auditor hanya menerima data
+Admin Irban dan auditor hanya menerima data
 wilayahnya; `irban-1` di e-Aurel dipetakan ke kode `IRBAN_1` di SIPATUH.

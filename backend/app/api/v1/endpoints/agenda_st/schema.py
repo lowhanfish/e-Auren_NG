@@ -11,7 +11,7 @@ class AgendaStCreate(BaseModel):
     pkpt_id: str | None = None
     judul_penugasan: str = Field(..., min_length=3, max_length=255)
     objek_pemeriksaan: str = Field(..., min_length=2, max_length=255)
-    irban_id: str | None = Field(default=None, max_length=30)
+    irban_id: str | None = Field(default=None, pattern=r"^irban-[1-5]$")
     tanggal_st: date
     tanggal_mulai: date
     tanggal_selesai: date
@@ -21,9 +21,10 @@ class AgendaStCreate(BaseModel):
 
 
 class AgendaStUpdate(BaseModel):
+    pkpt_id: str | None = None
     judul_penugasan: str | None = Field(default=None, min_length=3, max_length=255)
     objek_pemeriksaan: str | None = Field(default=None, min_length=2, max_length=255)
-    irban_id: str | None = Field(default=None, max_length=30)
+    irban_id: str | None = Field(default=None, pattern=r"^irban-[1-5]$")
     tanggal_mulai: date | None = None
     tanggal_selesai: date | None = None
     ketua_tim: str | None = Field(default=None, min_length=2, max_length=150)

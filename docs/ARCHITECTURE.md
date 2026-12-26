@@ -62,7 +62,7 @@ Satu identitas login (`username`/`password` EGOV) dengan hak akses berbeda per a
 ### Prinsip Integrasi Antar Service
 - Komunikasi lintas aplikasi memakai **REST API internal (*read-only*)** yang diamankan dengan **Service API Key / HMAC header**, bukan saling tulis langsung ke database aplikasi lain.
 - Saat dokumen resmi diterbitkan (mis. LHP di SIPATUH atau SKBT di Besti-Konsel), data referensi dari aplikasi lain disimpan sebagai **snapshot** agar keabsahan dokumen arsip tidak berubah bila master data diedit di masa depan.
-- Session cookie `HttpOnly` menggunakan domain induk yang sama pada produksi (`*.konaweselatankab.go.id`) agar perpindahan antar modul mulus.
+- Cookie sesi `HttpOnly` cukup berlaku untuk satu host, karena ketiga aplikasi dibuka di satu alamat. Jangan memakai domain induk (`*.konaweselatankab.go.id`): cookie akan terkirim ke semua situs pemda lain.
 
 ---
 
@@ -74,7 +74,8 @@ Menggabungkan kejelasan domain besar per aplikasi (**`eaurel/`**, **`sipatuh/`**
 
 ```text
 frontend/
-├── next.config.ts
+├── next.config.ts                       # Meneruskan /api/v1, /sipatuh, dan /besti-konsel (satu alamat)
+├── public/portal/                       # tema.css dan bingkai.css, dipakai bersama ketiga aplikasi
 ├── tsconfig.json                        # strict: true, alias @/* -> ./src/*
 └── src/
     ├── app/
@@ -113,29 +114,6 @@ frontend/
     │   │       ├── pencegahan/          # mcsp, spi, upg, sakip, konsultasi, mr, spip, logbook-ukpbj
     │   │       ├── administrasi/        # pengguna, pegawai, riwayat
     │   │       └── jdih/                # Manajemen referensi regulasi (+ sumber RAG tahap 2)
-    │   │
-    │   ├── sipatuh/                     # Direktori besar SIPATUH (/sipatuh/...)
-    │   │   └── (admin)/                 # Area terproteksi (scoping 5 Irban)
-    │   │       ├── layout.tsx
-    │   │       ├── dashboard/
-    │   │       ├── lhp/
-    │   │       ├── temuan-rekomendasi/
-    │   │       ├── tindak-lanjut/
-    │   │       ├── surat-peringatan/
-    │   │       └── reports/
-    │   │
-    │   └── besti-konsel/                # Direktori besar Besti-Konsel (/besti-konsel/...)
-    │       ├── (publish)/               # Area publik: info SKBT, verifikasi QR, register Non-ASN
-    │       │   ├── layout.tsx
-    │       │   ├── verifikasi/
-    │       │   └── register/
-    │       └── (admin)/                 # Area terproteksi: pengajuan, tinjauan, arsip, laporan
-    │           ├── layout.tsx
-    │           ├── pengajuan/
-    │           ├── permohonan/
-    │           ├── temuan/              # Read-only dari SIPATUH + input eksternal BPK
-    │           ├── surat/
-    │           └── laporan/
     │
     ├── components/                      # Komponen UI GLOBAL (lintas seluruh aplikasi)
     │   ├── layout/                      # Header, SideBar, TitleBar, ConfirmDeleteModal
@@ -279,17 +257,46 @@ Alih-alih langsung membangun RAG yang kompleks di awal atau murni mengandalkan *
 
 ## Status Pelaksanaan (25 Desember 2026)
 
-**Sudah tersambung ke backend:** login, pemulihan sesi, logout, hak akses per peran, PKPT, Agenda & ST, Pengawasan SPJ, Audit Awal, JDIH (internal dan publik di `/jdih`), Dasbor, Laporan Berkala, Analisis Temuan, dan Pengguna (`/eaurel/administrasi`). Di area SIPATUH: Dasbor, LHP, Surat Peringatan (baca saja). Di area Besti-Konsel: Dasbor dan verifikasi keaslian SKBT.
+**Satu alamat.** Pengguna hanya membuka alamat portal (lokal: `http://localhost:3000`). Portal meneruskan `/sipatuh` dan `/besti-konsel` ke aplikasi aslinya (Next.js *multi-zones*), dan API masing-masing ikut di bawah awalan itu. Repo, backend, dan database tetap terpisah.
+
+| Alamat | Diteruskan ke | Pengaturan |
+| :--- | :--- | :--- |
+| `/api/v1` | backend e-Aurel (8000) | `EAUREL_API_URL` di portal |
+| `/sipatuh` | frontend SIPATUH (3002) → backend (3001) | `SIPATUH_APP_URL` di portal, `NEXT_PUBLIC_BASE_PATH=/sipatuh` di SIPATUH |
+| `/besti-konsel` | frontend Besti-Konsel (3004) → backend (3003) | `BESTI_APP_URL` di portal, `NEXT_PUBLIC_BASE_PATH=/besti-konsel` di Besti-Konsel |
+
+- `NEXT_PUBLIC_BASE_PATH` dibaca saat *build*. Bila kosong, SIPATUH dan Besti-Konsel berjalan sendiri seperti semula.
+- `FRONTEND_URL` di backend Besti-Konsel harus alamat portal ditambah `/besti-konsel`, karena dipakai di kode QR SKBT. Alamat QR lama (`/verifikasi/<kode>`) dialihkan oleh portal.
+- Tab aplikasi ada di `AppShell.tsx` (portal) dan `tab-aplikasi.tsx` (dua aplikasi lain). Ubah ketiganya bersamaan.
+
+**Login satu kali:** cookie `konsel_sso` dibuat setelah kata sandi EGOV cocok. Tiap aplikasi menukarnya lewat `POST /auth/sso` dan tetap memeriksa hak aksesnya sendiri. Keluar dari satu aplikasi mengakhiri ketiganya. Akun Non-ASN masuk lewat `/besti-konsel/login`.
+
+**Sudah tersambung ke backend:** PKPT, Agenda & ST, Pengawasan SPJ, Audit Awal, JDIH (internal dan publik di `/jdih`), SIMPEL DESA, Pencegahan, Dasbor, Laporan Berkala, Analisis Temuan, Perencanaan Kebutuhan, Pengguna, Pegawai, dan Riwayat Perubahan. Admin Irban dan auditor hanya bisa mengubah data wilayahnya sendiri.
+
+**Laporan Berkala:** tiap triwulan berstatus Draf, Siap Kirim, lalu Disampaikan. Angka dikunci saat disampaikan, dan hanya administrator utama yang mengubah status. Tren realisasi PKPT dihitung dari `pkpt_realisasi`, yang mulai mencatat sejak 25 Desember 2026.
+
+**Batas percobaan login:** e-Aurel menahan 10 kali gagal per alamat dan akun, serta 60 kali gagal per alamat, dalam 5 menit (dihitung per proses). SIPATUH dan Besti-Konsel hanya memercayai `X-Forwarded-For` dari proxy lokal. Di produksi, portal harus berada di belakang reverse proxy yang mengisi sendiri header itu, karena Next.js meneruskan nilai kiriman klien.
+
+**Persetujuan SKBT:** setiap tahap hanya diputuskan perannya sendiri (verifikator, Irban, Inspektur) atau administrator utama. SKBT hanya diterbitkan Inspektur atau administrator utama.
+
+**Risiko desa (SIMPEL DESA):** jumlah tanda yang terpenuhi, 0–1 rendah, 2–3 sedang, 4 atau lebih tinggi. Realisasi di atas pagu dihitung satu tanda. Aturan ini usulan awal dan belum ditetapkan Inspektorat.
+
+**Tampilan bersama:** acuan bentuknya SIPATUH dan Besti-Konsel. Warna ada di `public/portal/tema.css`. Ukuran kartu angka, tabel, eyebrow, dan warna status e-Aurel ada di `src/app/globals.css` (kelas `.ea-*`), dipakai lewat `Metric`, `CariInput`, `BButton`, dan `StatusBadge` di `components/items/`. Halaman baru memakai komponen itu, dan setiap menu di `eaurelMenu.ts` wajib punya ikon.
 
 **`SIPATUH → Besti-Konsel` (cek bebas temuan):** Besti-Konsel memeriksa temuan terbuka atas NIP/NIK pemohon saat pengajuan, setiap persetujuan, dan sebelum SKBT terbit. Yang ditahan hanya pemilik temuan, bukan seluruh ASN di instansinya. Temuan yang belum dicatat pemiliknya tampil sebagai peringatan bagi petugas.
 
-**Masih contoh** (ditandai di menu dan di halamannya): SIMPEL DESA, Pencegahan, halaman SIPATUH dan Besti-Konsel lain yang bertanda `contoh: true` di berkas menu.
+**`e-Aurel → SIPATUH` (rujukan Surat Tugas dan PKPT):** SIPATUH membaca `GET /internal/surat-tugas` dengan header `X-Internal-API-Key` (`INTERNAL_API_KEY` di e-Aurel harus sama dengan `EAUREL_API_KEY` di SIPATUH). Pilihan ini opsional saat LHP dicatat, dan isinya disimpan sebagai salinan di LHP, jadi perubahan di e-Aurel setelahnya tidak mengubah arsip. Admin Irban hanya bisa memilih Surat Tugas wilayahnya atau yang lintas Irban. Bila e-Aurel mati, LHP tetap bisa disimpan tanpa rujukan.
+
+**Perencanaan Kebutuhan:** Admin Irban mengusulkan, administrator utama memutuskan. Usulan yang sudah diputuskan tidak bisa diubah Admin Irban. Bentuk modul ini usulan awal karena belum ada uraian resminya.
+
+**Pegawai:** dibaca langsung dari SIMPEG untuk instansi `SIMPEG_INSTANSI_ID`. `biodata.gol` berisi `jns_golongan_id` atau tulisan seperti `III/a`, bukan kolom `ID`. Wilayah Irban dibaca dari nama jabatan.
+
+**Riwayat Perubahan:** `app/core/riwayat.py` mencatat setiap tambah, ubah, dan hapus lewat sesi SQLAlchemy, jadi modul baru ikut tercatat. Perintah `insert`/`update`/`delete` massal tidak lewat sini dan harus dicatat sendiri. Administrator modul hanya melihat riwayat hak akses.
 
 **Belum dikerjakan:**
 
-- Login tunggal lintas aplikasi. SIPATUH dan Besti-Konsel masih punya sesi sendiri; perlu perubahan di kedua aplikasi itu.
-- `e-Aurel → SIPATUH` (rujukan PKPT/ST). SIPATUH belum memanggil API yang dimaksud.
-- `perencanaan-kebutuhan`, sub-modul Pencegahan, SIMPEL DESA, dan migrasi Alembic.
+- Migrasi Alembic dan database produksi. Skema lokal dibuat `create_all`, yang hanya menambah tabel baru, bukan kolom baru.
+- **Perencanaan terakhir:** Audit AI (kunci Gemini, uji dengan dokumen nyata, lalu RAG JDIH).
 
 **Aturan hak akses:** akun dan kata sandi hanya ada di EGOV. Setiap aplikasi menyimpan sendiri username, ID akun EGOV, dan level aksesnya, dan akses di satu aplikasi tidak berlaku di aplikasi lain. Akun tanpa level akses ditolak. *Administrator utama* mengelola semua pengguna. *Administrator modul* (`admin_modul`) hanya mendaftarkan dan mengatur pengguna biasa di aplikasinya, tidak bisa mengatur sesama administrator, dan tidak melihat data pengawasan.
 

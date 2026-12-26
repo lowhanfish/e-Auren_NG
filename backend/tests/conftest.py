@@ -6,10 +6,19 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 import app.models.eaurel  # noqa: F401
 from app.api.deps import get_db_eaurel, get_db_egov, get_db_simpeg
+from app.core import rate_limit
+from app.core.config import settings
 from app.db.base import EaurelBase
 from main import create_application
 
 TEST_DB_URL = "sqlite+aiosqlite:///:memory:"
+
+
+@pytest.fixture(autouse=True)
+def _tanpa_env_lokal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Login bersama mati kecuali diuji, apa pun isi .env di komputer pengembang."""
+    monkeypatch.setattr(settings, "sso_secret", "")
+    rate_limit.kosongkan()
 
 
 @pytest.fixture

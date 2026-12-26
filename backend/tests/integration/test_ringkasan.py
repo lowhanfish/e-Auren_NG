@@ -1,10 +1,14 @@
 from collections.abc import Callable
+from datetime import date
 
 import httpx
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.models.eaurel.operational import PkptRealisasi
 from app.services.integrations import http_client
 
 METRICS = {
@@ -57,7 +61,7 @@ def layanan(monkeypatch: pytest.MonkeyPatch) -> Callable[..., list[httpx.Request
 
         monkeypatch.setattr(settings, "sipatuh_api_url", "http://sipatuh.test/api/v1")
         monkeypatch.setattr(settings, "besti_api_url", "http://besti.test/api/v1")
-        monkeypatch.setattr(settings, "sipatuh_service_token", token)
+        monkeypatch.setattr(settings, "sipatuh_api_key", token)
         monkeypatch.setattr(
             http_client,
             "build_client",
@@ -113,8 +117,8 @@ async def test_dashboard_menggabungkan_data_lokal_dan_integrasi(
 
     assert {r.method for r in requests} == {"GET"}
     for r in requests:
-        # Token SIPATUH tidak boleh bocor ke layanan lain
-        assert ("authorization" in r.headers) == (r.url.host == "sipatuh.test")
+        # Kunci SIPATUH tidak boleh bocor ke layanan lain
+        assert ("x-api-key" in r.headers) == (r.url.host == "sipatuh.test")
 
 
 async def test_admin_irban_hanya_menarik_wilayahnya(client: AsyncClient, layanan) -> None:
@@ -162,3 +166,97 @@ async def test_sumber_gagal_tetap_200(
         "pesan": "",
         "data": None,
     }
+
+
+async def test_tren_realisasi_pkpt(client: AsyncClient, db_session: AsyncSession, layanan) -> None:
+    layanan()
+    headers = await _login(client, "inspektur")
+    tahun = date.today().year - 1
+    isi = {
+        "tahun": tahun,
+        "jenis": "Reviu",
+        "objek": "OPD",
+        "jadwal": "Jan",
+        "pelaksana": "Irban I",
+    }
+    ids = []
+    for nama in ("Reviu satu", "Reviu dua"):
+        resp = await client.post("/api/v1/pkpt", headers=headers, json=isi | {"kegiatan": nama})
+        ids.append(resp.json()["data"]["id"])
+
+    # Pencatatan otomatis: sekali saat dibuat, lalu perubahan di hari yang sama menimpa
+    for nilai in (30, 30, 40):
+        await client.put(f"/api/v1/pkpt/{ids[0]}", headers=headers, json={"realisasi": nilai})
+    riwayat = (await db_session.execute(select(PkptRealisasi))).scalars().all()
+    assert sorted(r.realisasi for r in riwayat) == [0, 40]
+
+    for r in riwayat:
+        await db_session.delete(r)
+    for i, bulan, nilai in ((0, 2, 20), (0, 3, 60), (1, 3, 100)):
+        db_session.add(
+            PkptRealisasi(pkpt_id=ids[i], tanggal=date(tahun, bulan, 5), realisasi=nilai)
+        )
+    await db_session.commit()
+
+    async def tren() -> list[dict]:
+        resp = await client.get(f"/api/v1/dashboard/summary?tahun={tahun}")
+        return resp.json()["data"]["tren_pkpt"]
+
+    hasil = await tren()
+    assert [t["bulan"] for t in hasil] == list(range(2, 13))
+    assert [t["persen"] for t in hasil[:3]] == [10, 80, 80]
+
+    await client.delete(f"/api/v1/pkpt/{ids[0]}", headers=headers)
+    assert [t["persen"] for t in (await tren())[:2]] == [100, 100]
+
+
+async def test_status_laporan_triwulan(client: AsyncClient, layanan) -> None:
+    layanan()
+    headers = await _login(client, "inspektur")
+    tahun = date.today().year - 1
+    url = f"/api/v1/laporan-berkala/{tahun}/1/status"
+
+    async def spj(nomor: str) -> None:
+        resp = await client.post(
+            "/api/v1/pengawasan-spj",
+            headers=headers,
+            json={
+                "periode_bulan": f"{tahun}-01",
+                "opd_nama": "Dinas Contoh",
+                "nomor_spj": nomor,
+                "nilai_pagu": 100,
+                "nilai_realisasi": 50,
+                "irban_id": "irban-1",
+            },
+        )
+        assert resp.status_code == 201
+
+    async def laporan() -> dict:
+        resp = await client.get(f"/api/v1/laporan-berkala/summary?tahun={tahun}")
+        return resp.json()["data"]["triwulan"][0]
+
+    async def ubah(status: str) -> int:
+        return (await client.put(url, headers=headers, json={"status": status})).status_code
+
+    await spj("SPJ-1")
+    assert (await laporan())["status"] == "Draf"
+    assert await ubah("Disampaikan") == 409
+    assert await ubah("Siap Kirim") == 200
+    assert await ubah("Disampaikan") == 200
+
+    # Angka yang sudah disampaikan tidak ikut berubah
+    await spj("SPJ-2")
+    kini = await laporan()
+    assert (kini["spj"], kini["berubah"], kini["status"]) == (1, True, "Disampaikan")
+    assert kini["disampaikan_oleh"] and kini["disampaikan_pada"]
+
+    assert await ubah("Draf") == 200
+    kini = await laporan()
+    assert (kini["spj"], kini["berubah"], kini["disampaikan_pada"]) == (2, False, None)
+
+    depan = f"/api/v1/laporan-berkala/{date.today().year + 1}/1/status"
+    resp = await client.put(depan, headers=headers, json={"status": "Siap Kirim"})
+    assert resp.status_code == 409
+
+    headers = await _login(client, "irban1")
+    assert await ubah("Siap Kirim") == 403

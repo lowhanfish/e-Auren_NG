@@ -57,7 +57,7 @@ def layanan(monkeypatch: pytest.MonkeyPatch) -> list[httpx.Request]:
 
     monkeypatch.setattr(settings, "sipatuh_api_url", "http://sipatuh.test/api/v1")
     monkeypatch.setattr(settings, "besti_api_url", "http://besti.test/api/v1")
-    monkeypatch.setattr(settings, "sipatuh_service_token", "token-uji")
+    monkeypatch.setattr(settings, "sipatuh_api_key", "token-uji")
     klien: Callable[[], httpx.AsyncClient] = lambda: httpx.AsyncClient(  # noqa: E731
         transport=httpx.MockTransport(catat)
     )
@@ -125,8 +125,13 @@ async def test_refresh_mengikuti_hak_akses_terkini(
     assert (await client.post(f"{API}/auth/refresh")).status_code == 401
 
 
-async def test_daftarkan_pengguna_egov(client: AsyncClient, egov: None) -> None:
-    access, _ = create_token_pair({"sub": "adm", "username": "admin", "role": "superadmin"})
+async def test_daftarkan_pengguna_egov(
+    client: AsyncClient, db_session: AsyncSession, egov: None
+) -> None:
+    admin = UserAccess(egov_user_id="1", username="admin", role="superadmin")
+    db_session.add(admin)
+    await db_session.commit()
+    access, _ = create_token_pair({"sub": admin.id, "username": "admin", "role": "superadmin"})
     client.cookies.set("eaurel_access_token", access)
     csrf = {"X-CSRF-Token": "uji"}
     tanpa_cookie = await client.post(
@@ -135,7 +140,7 @@ async def test_daftarkan_pengguna_egov(client: AsyncClient, egov: None) -> None:
         headers=csrf,
     )
     assert tanpa_cookie.status_code == 403
-    client.cookies.set("csrf_token", "uji")
+    client.cookies.set("eaurel_csrf_token", "uji")
     cari = await client.get(f"{API}/administrasi/akun-egov", params={"q": "budi"})
     assert cari.json()["data"][0]["terdaftar"] is False
 
@@ -155,6 +160,12 @@ async def test_daftarkan_pengguna_egov(client: AsyncClient, egov: None) -> None:
     )
     assert ubah.json()["data"]["irban_id"] is None
     assert ubah.json()["data"]["is_active"] is False
+
+    # Hak akses yang dicabut berhenti saat itu juga walau tokennya belum habis
+    admin.is_active = False
+    await db_session.commit()
+    dicabut = await client.get(f"{API}/administrasi/akun-egov", params={"q": "budi"})
+    assert dicabut.status_code == 401
 
 
 async def test_administrasi_hanya_superadmin(client: AsyncClient) -> None:

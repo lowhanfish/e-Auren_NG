@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from typing import Literal
 
@@ -19,7 +20,7 @@ StatusPkpt = Literal["Berjalan", "Selesai", "Terlambat", "Terjadwal"]
 
 
 class PkptBase(BaseModel):
-    tahun: int = Field(default=2026, ge=2020, le=2035)
+    tahun: int = Field(default_factory=lambda: date.today().year, ge=2020, le=2035)
     kegiatan: str = Field(..., min_length=3, max_length=255)
     jenis: JenisPengawasan
     objek: str = Field(..., min_length=2, max_length=255)
@@ -27,7 +28,7 @@ class PkptBase(BaseModel):
     hari_orang: int = Field(default=0, ge=0, alias="hariOrang")
     anggaran: Decimal = Field(default=Decimal("0"), ge=0)
     pelaksana: str = Field(..., min_length=2, max_length=120)
-    irban_id: str | None = Field(default=None, max_length=30)
+    irban_id: str | None = Field(default=None, pattern=r"^irban-[1-5]$")
     risiko: LevelRisiko = "Sedang"
     realisasi: int = Field(default=0, ge=0, le=100)
     status: StatusPkpt = "Terjadwal"
@@ -50,7 +51,7 @@ class PkptUpdate(BaseModel):
     hari_orang: int | None = Field(default=None, ge=0, alias="hariOrang")
     anggaran: Decimal | None = Field(default=None, ge=0)
     pelaksana: str | None = Field(default=None, min_length=2, max_length=120)
-    irban_id: str | None = Field(default=None, max_length=30)
+    irban_id: str | None = Field(default=None, pattern=r"^irban-[1-5]$")
     risiko: LevelRisiko | None = None
     realisasi: int | None = Field(default=None, ge=0, le=100)
     status: StatusPkpt | None = None
